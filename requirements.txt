@@ -1,0 +1,28 @@
+# Python dependencies (tested on Python 3.11.15, Windows 11)
+#
+#     pip install -r requirements.txt
+#
+# Install PyTorch first, matched to your CUDA version, from https://pytorch.org.
+# The results were produced with torch 2.11.0+cu128 (CUDA 12.8) on an NVIDIA
+# GTX 1650. A CPU-only wheel is enough for the reporting scripts
+# (export_findings.py, make_figures.py), which never touch the GPU.
+#
+# The versions below are the ones the reported results were produced with.
+
+numpy==2.4.6
+pandas==3.0.3
+scipy==1.17.1
+matplotlib==3.11.1
+tqdm==4.69.0
+
+# Detection and alignment: SCRFD, via the InsightFace buffalo_l model pack.
+# Install exactly one opencv distribution and exactly one onnxruntime; two of
+# either in the same environment is a common cause of a silent crash.
+opencv-python==5.0.0.93
+insightface==1.0.1
+onnxruntime-gpu==1.22.0      # use `onnxruntime` instead if you have no CUDA GPU
+
+# Notebook execution (scripts/run_all.py drives these)
+nbconvert==7.17.1
+nbformat==5.10.4
+ipython==9.15.0

@@ -1,0 +1,36 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Datasets and model weights: obtained separately, never committed
+data/
+models/
+
+# Derived outputs
+artifacts/
+findings/
+notebooks/runs/
+figures/report/
+figures/*.svg
+
+# Archives and environments
+*.zip
+.venv/
+venv/
+
+# Conference talk prep: not part of the code release
+local_assets/
+docs/
+presentation-plan.md
+figures/presentation/
+I2COMSAPP2026_DegradationAsDiversity.pdf
+*Presentation*.pdf
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
