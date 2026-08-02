@@ -1,0 +1,9 @@
+{
+  "name": "agent_lighting",
+  "n_probes": 4031,
+  "n_gallery": 143,
+  "detection_rate": 0.9156536839493922,
+  "family": "illumination",
+  "severity": 0.8,
+  "seed": 2
+}

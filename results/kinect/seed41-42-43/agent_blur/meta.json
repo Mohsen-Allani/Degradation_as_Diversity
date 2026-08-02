@@ -1,0 +1,17 @@
+{
+  "name": "seed41-42-43/agent_blur",
+  "n_probes": 468,
+  "n_gallery": 52,
+  "detection_rate": 0.9786324786324786,
+  "family": "blur",
+  "severity": 0.7,
+  "seed": 41,
+  "triplet": [
+    41,
+    42,
+    43
+  ],
+  "rank1": 0.8632478632478633,
+  "eer": 0.06791520026814145,
+  "role": "seed sensitivity"
+}

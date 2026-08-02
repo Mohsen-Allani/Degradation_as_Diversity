@@ -1,0 +1,9 @@
+{
+  "name": "agent_blur",
+  "n_probes": 4031,
+  "n_gallery": 143,
+  "detection_rate": 0.9972711485983627,
+  "family": "blur",
+  "severity": 0.8,
+  "seed": 1
+}

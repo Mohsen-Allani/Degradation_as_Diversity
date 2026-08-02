@@ -1,0 +1,12 @@
+{
+  "name": "ctrl_blur_seed11",
+  "n_probes": 2000,
+  "n_gallery": 100,
+  "detection_rate": 0.9995,
+  "family": "blur",
+  "severity": 0.6,
+  "seed": 11,
+  "rank1": 0.939,
+  "eer": 0.03071969696969697,
+  "role": "same-family control"
+}

@@ -1,0 +1,34 @@
+{
+  "dataset": "lfw_id",
+  "selected_on": "held-out identities with 5-10 images (never in the test split)",
+  "criterion": "z-norm equal",
+  "selection": "band",
+  "difficulty_band": [
+    0.75,
+    0.9
+  ],
+  "min_detection": 0.85,
+  "validation_probes": 560,
+  "branch_rank1_alone": {
+    "blur": 0.8142857142857143,
+    "illumination": 0.8875,
+    "occlusion": 0.9571428571428572
+  },
+  "agents": {
+    "agent_blur": {
+      "family": "blur",
+      "severity": 0.8,
+      "seed": 1
+    },
+    "agent_lighting": {
+      "family": "illumination",
+      "severity": 0.8,
+      "seed": 2
+    },
+    "agent_occlusion": {
+      "family": "occlusion",
+      "severity": 1.0,
+      "seed": 3
+    }
+  }
+}

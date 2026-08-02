@@ -1,0 +1,17 @@
+{
+  "name": "joint_lighting+occlusion",
+  "n_probes": 468,
+  "n_gallery": 52,
+  "detection_rate": 0.5961538461538461,
+  "families": [
+    "lighting",
+    "occlusion"
+  ],
+  "severities": [
+    0.7,
+    0.9
+  ],
+  "rank1": 0.594017094017094,
+  "eer": 0.40397184514831574,
+  "role": "joint degradation"
+}

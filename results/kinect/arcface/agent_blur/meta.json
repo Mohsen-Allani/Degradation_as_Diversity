@@ -1,0 +1,11 @@
+{
+  "name": "arcface/agent_blur",
+  "n_probes": 468,
+  "n_gallery": 52,
+  "detection_rate": 0.9743589743589743,
+  "backbone": "arcface_w600k_r50",
+  "quality_signal": false,
+  "rank1": 0.967948717948718,
+  "rank5": 0.9743589743589743,
+  "eer": 0.027735880677057147
+}

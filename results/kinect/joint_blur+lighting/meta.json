@@ -1,0 +1,17 @@
+{
+  "name": "joint_blur+lighting",
+  "n_probes": 468,
+  "n_gallery": 52,
+  "detection_rate": 0.27136752136752135,
+  "families": [
+    "blur",
+    "lighting"
+  ],
+  "severities": [
+    0.7,
+    0.7
+  ],
+  "rank1": 0.10256410256410256,
+  "eer": 0.5,
+  "role": "joint degradation"
+}

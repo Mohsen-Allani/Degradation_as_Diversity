@@ -1,0 +1,12 @@
+{
+  "name": "ctrl_occlusion_seed11",
+  "n_probes": 2000,
+  "n_gallery": 100,
+  "detection_rate": 0.976,
+  "family": "occlusion",
+  "severity": 1.0,
+  "seed": 11,
+  "rank1": 0.9375,
+  "eer": 0.04354040404040404,
+  "role": "same-family control"
+}

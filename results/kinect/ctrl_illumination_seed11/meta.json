@@ -1,0 +1,12 @@
+{
+  "name": "ctrl_illumination_seed11",
+  "n_probes": 468,
+  "n_gallery": 52,
+  "detection_rate": 0.8525641025641025,
+  "family": "illumination",
+  "severity": 0.7,
+  "seed": 11,
+  "rank1": 0.8504273504273504,
+  "eer": 0.14869281045751634,
+  "role": "same-family control"
+}

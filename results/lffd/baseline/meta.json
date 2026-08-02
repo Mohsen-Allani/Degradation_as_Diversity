@@ -1,0 +1,10 @@
+{
+  "name": "baseline",
+  "n_probes": 2000,
+  "n_gallery": 100,
+  "detection_rate": 1.0,
+  "rank1": 0.999,
+  "rank5": 0.9995,
+  "eer": 0.002017676767676768,
+  "auc": 0.9998499065656565
+}
