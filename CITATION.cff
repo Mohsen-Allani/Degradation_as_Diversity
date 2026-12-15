@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Degradation as Diversity: code and saved results"
+abstract: >-
+  Reference implementation of a multi-branch face recognition pipeline in which
+  three branches observe the same probe under different synthetic degradations
+  (blur, lighting, occlusion) and their similarity scores are fused by one of
+  ten strategies. Includes the evaluation protocol, the statistical tests and
+  the saved score matrices needed to regenerate every table and figure in the
+  paper.
+type: software
+license: MIT
+authors:
+  - family-names: Allani
+    given-names: Mohsen
+    orcid: "https://orcid.org/0009-0007-9650-827X"
+    affiliation: "LATIS, Université de Sousse"
+  - family-names: Ouannes
+    given-names: Laila
+    orcid: "https://orcid.org/0000-0002-7460-1429"
+    affiliation: "École Nationale d'Ingénieurs de Sousse, LATIS, Université de Sousse"
+  - family-names: Gazzah
+    given-names: Sami
+    orcid: "https://orcid.org/0000-0002-4603-4236"
+    affiliation: "LATIS, Higher Institute of Computer Science and Communication Technologies of Sousse, Université de Sousse"
+keywords:
+  - face recognition
+  - information fusion
+  - image degradation
+  - biometrics
+preferred-citation:
+  type: conference-paper
+  title: "Degradation as Diversity: Score-Level Fusion of Complementary Degraded Views for Face Recognition"
+  authors:
+    - family-names: Allani
+      given-names: Mohsen
+      orcid: "https://orcid.org/0009-0007-9650-827X"
+    - family-names: Ouannes
+      given-names: Laila
+      orcid: "https://orcid.org/0000-0002-7460-1429"
+    - family-names: Gazzah
+      given-names: Sami
+      orcid: "https://orcid.org/0000-0002-4603-4236"
+  collection-title: "I2COMSAPP 2026"
+  publisher:
+    name: Springer
+  series: "Lecture Notes in Networks and Systems (LNNS)"
+  year: 2026
+  notes: "To appear."
