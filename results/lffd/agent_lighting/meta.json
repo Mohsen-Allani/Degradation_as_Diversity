@@ -1,0 +1,13 @@
+{
+  "name": "agent_lighting",
+  "n_probes": 2000,
+  "n_gallery": 100,
+  "detection_rate": 0.975,
+  "family": "illumination",
+  "severity": 1.0,
+  "seed": 2,
+  "rank1": 0.958,
+  "rank5": 0.9665,
+  "eer": 0.03610606060606061,
+  "auc": 0.9728616742424243
+}

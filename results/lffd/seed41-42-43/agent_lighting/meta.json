@@ -1,0 +1,17 @@
+{
+  "name": "seed41-42-43/agent_lighting",
+  "n_probes": 2000,
+  "n_gallery": 100,
+  "detection_rate": 0.973,
+  "family": "illumination",
+  "severity": 1.0,
+  "seed": 42,
+  "triplet": [
+    41,
+    42,
+    43
+  ],
+  "rank1": 0.962,
+  "eer": 0.03437626262626263,
+  "role": "seed sensitivity"
+}

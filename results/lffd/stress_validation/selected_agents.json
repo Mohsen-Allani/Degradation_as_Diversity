@@ -1,0 +1,30 @@
+{
+  "dataset": "lffd",
+  "n_validation_probes": 1000,
+  "selection_metric": "collaborative gain (quality weighted - best member)",
+  "agents": {
+    "agent_blur": {
+      "family": "blur",
+      "severity": 0.6,
+      "seed": 1
+    },
+    "agent_lighting": {
+      "family": "illumination",
+      "severity": 1.0,
+      "seed": 2
+    },
+    "agent_occlusion": {
+      "family": "occlusion",
+      "severity": 1.0,
+      "seed": 3
+    }
+  },
+  "validation": {
+    "best agent": 0.943,
+    "equal vote": 0.984,
+    "quality weighted": 0.984,
+    "best quality only": 0.969,
+    "oracle": 0.992,
+    "gain": 0.041000000000000036
+  }
+}

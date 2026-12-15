@@ -1,0 +1,13 @@
+{
+  "name": "agent_occlusion",
+  "n_probes": 2000,
+  "n_gallery": 100,
+  "detection_rate": 0.974,
+  "family": "occlusion",
+  "severity": 1.0,
+  "seed": 3,
+  "rank1": 0.934,
+  "rank5": 0.9585,
+  "eer": 0.04649242424242424,
+  "auc": 0.968852619949495
+}

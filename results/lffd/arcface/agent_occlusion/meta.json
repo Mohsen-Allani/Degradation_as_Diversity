@@ -1,0 +1,11 @@
+{
+  "name": "arcface/agent_occlusion",
+  "n_probes": 2000,
+  "n_gallery": 100,
+  "detection_rate": 0.974,
+  "backbone": "arcface_w600k_r50",
+  "quality_signal": false,
+  "rank1": 0.965,
+  "rank5": 0.9705,
+  "eer": 0.03341919191919192
+}

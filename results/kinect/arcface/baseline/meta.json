@@ -1,0 +1,11 @@
+{
+  "name": "arcface/baseline",
+  "n_probes": 468,
+  "n_gallery": 52,
+  "detection_rate": 0.9978632478632479,
+  "backbone": "arcface_w600k_r50",
+  "quality_signal": false,
+  "rank1": 0.9978632478632479,
+  "rank5": 0.9978632478632479,
+  "eer": 0.002199597787833082
+}

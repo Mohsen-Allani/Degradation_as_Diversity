@@ -1,0 +1,30 @@
+{
+  "dataset": "kinect",
+  "n_validation_probes": 416,
+  "selection_metric": "collaborative gain (quality weighted - best member)",
+  "agents": {
+    "agent_blur": {
+      "family": "blur",
+      "severity": 0.7,
+      "seed": 1
+    },
+    "agent_lighting": {
+      "family": "illumination",
+      "severity": 0.7,
+      "seed": 2
+    },
+    "agent_occlusion": {
+      "family": "occlusion",
+      "severity": 0.9,
+      "seed": 3
+    }
+  },
+  "validation": {
+    "best agent": 0.9447115384615384,
+    "equal vote": 0.9951923076923077,
+    "quality weighted": 0.9951923076923077,
+    "best quality only": 0.9807692307692307,
+    "oracle": 0.9951923076923077,
+    "gain": 0.050480769230769273
+  }
+}

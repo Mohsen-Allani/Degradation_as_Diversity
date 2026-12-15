@@ -1,0 +1,17 @@
+{
+  "name": "seed21-22-23/agent_occlusion",
+  "n_probes": 468,
+  "n_gallery": 52,
+  "detection_rate": 0.9401709401709402,
+  "family": "occlusion",
+  "severity": 0.9,
+  "seed": 23,
+  "triplet": [
+    21,
+    22,
+    23
+  ],
+  "rank1": 0.9316239316239316,
+  "eer": 0.06041561923914865,
+  "role": "seed sensitivity"
+}

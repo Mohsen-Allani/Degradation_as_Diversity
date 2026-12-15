@@ -1,0 +1,11 @@
+{
+  "name": "arcface/agent_lighting",
+  "n_probes": 468,
+  "n_gallery": 52,
+  "detection_rate": 0.8632478632478633,
+  "backbone": "arcface_w600k_r50",
+  "quality_signal": false,
+  "rank1": 0.8632478632478633,
+  "rank5": 0.8632478632478633,
+  "eer": 0.13811379252555722
+}

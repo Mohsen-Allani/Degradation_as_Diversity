@@ -1,0 +1,17 @@
+{
+  "name": "joint_blur+occlusion",
+  "n_probes": 2000,
+  "n_gallery": 100,
+  "detection_rate": 0.928,
+  "families": [
+    "blur",
+    "occlusion"
+  ],
+  "severities": [
+    0.6,
+    1.0
+  ],
+  "rank1": 0.6565,
+  "eer": 0.1568131313131313,
+  "role": "joint degradation"
+}

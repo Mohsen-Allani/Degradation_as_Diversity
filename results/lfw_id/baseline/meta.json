@@ -1,0 +1,8 @@
+{
+  "name": "baseline",
+  "n_probes": 4031,
+  "n_gallery": 143,
+  "detection_rate": 0.9985115355991069,
+  "family": "none",
+  "severity": 0.0
+}
