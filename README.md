@@ -53,12 +53,12 @@ Fusion helps when the branches fail on different photos. All three fail together
 the 468 KinectFaceDB probes and 8 of the 2,000 LFFD probes, and more than 80% of the
 probes that defeat any branch defeat only one.
 
-<p align="center"><img src="figures/fig3_error_venn.png" alt="Venn diagrams of the errors of the three branches on both databases, split into photos where no face was detected and photos given the wrong identity" width="760"></p>
+<p align="center"><img src="figures/errors_overview.png" alt="Overlap of the errors of the three branches. KinectFaceDB: blur only 38, lighting only 50, occlusion only 9, all three 7 of 468 probes. LFFD: blur only 70, lighting only 65, occlusion only 94, all three 8 of 2,000 probes." width="900"></p>
 
-*Fig. 4 of the paper. Errors of the three branches: all errors, faces not detected, and wrong
-identities. On KinectFaceDB fusion mostly makes up for faces a branch did not detect; on LFFD
-it also corrects wrong identities (+1.05 points where all branches found the face,
-p = 1.8×10⁻⁴).*
+*Number of probes each branch gets wrong; the circles are not to scale. On KinectFaceDB fusion
+mostly makes up for faces a branch did not detect; on LFFD it also corrects wrong identities
+(+1.05 points where all branches found the face, p = 1.8×10⁻⁴). [Fig. 4 of the
+paper](figures/fig3_error_venn.png) shows the two kinds of error separately.*
 
 Is this diversity, or only the effect of averaging three scores? The control teams use one
 kind of degradation three times, with different random seeds:
@@ -91,7 +91,7 @@ python scripts/make_figures.py        # the figures, in figures/
 ```
 
 Use a virtual environment if you have other projects. Two things need more than the saved
-scores: the picture of the degraded views (Fig. 2 of the paper) reads the original photos, and
+scores: the pictures of the degraded views (such as Fig. 2 of the paper) read the original photos, and
 the time per photo has to be measured on a GPU. `pipeline_overview.png` was made separately,
 from a real run.
 
@@ -117,9 +117,11 @@ The published results quoted in Table 6 come from the papers cited there.
 Each branch applies one kind of degradation to the whole photo, **before** face detection. A
 branch can therefore lose the face completely, and this counts as its error.
 
-<p align="center"><img src="figures/fig2_degradation_strip.png" alt="A clean photo from each database beside its blurred, darkened, brightened and partly covered versions" width="820"></p>
+<p align="center"><img src="figures/degradations_overview.png" alt="A clean photo from each database beside its blurred, darkened, brightened and partly covered versions" width="900"></p>
 
-*Fig. 2 of the paper. What each branch receives, at the severity s chosen on validation data.*<br>
+*What each branch receives, at the severity chosen on validation data. The lighting branch
+darkens or brightens a photo with equal probability. The same views are
+[Fig. 2 of the paper](figures/fig2_degradation_strip.png).*<br>
 <sub>Face images: top row, KinectFaceDB, EURECOM [[1]](#references); bottom row, IST-EURECOM Light Field Face Database, subject 001, Instituto de Telecomunicações – Instituto Superior Técnico, Lisbon [[2]](#references). Degradations added by the authors.</sub>
 
 1. **Detect and align.** SCRFD [[3]](#references) finds the face and its landmarks.

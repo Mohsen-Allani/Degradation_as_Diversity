@@ -5,9 +5,10 @@
 
 Writes a PNG (300 dpi) and a PDF (Type-42 fonts) per figure into figures/.
 Everything is recomputed from the saved score matrices in results/<dataset>/, so
-no GPU, model weights or pipeline rerun are needed. Two figures read more than
-that: fig2 re-reads the source images and supp_per_variation needs
-artifacts/<dataset>/split.csv.
+no GPU, model weights or pipeline rerun are needed. Three figures read more than
+that: fig2 and degradations_overview re-read the source images, and
+supp_per_variation needs artifacts/<dataset>/split.csv. The README figures are
+PNG only.
 
 Figure set:
 
@@ -19,6 +20,8 @@ Figure set:
   fig5_severity_sweep      the severity selection on the validation split
   fig6_score_normalisation why z-norm is the effective mechanism
   results_overview         rank-1 error per branch and fusion (README)
+  errors_overview          overlap of the branch errors (README)
+  degradations_overview    what each branch receives (README)
   fig_control              absolute equal-vote rank-1 of the five teams
   supp_team_ablation       leave-one-out ablation
   supp_strategy_landscape  every rule at once, rank-1 against EER
@@ -330,7 +333,12 @@ def _illumination(img, s, seed, bright):
     return out.astype(np.uint8)
 
 
-def fig2_degradation_strip():
+def _degraded_views():
+    """What each branch receives, for one neutral probe of each database.
+
+    Returns one (dataset, panels, height/width) per database; a panel is
+    (title, severity or None, BGR image, branch or None).
+    """
     import cv2
 
     rows = []
@@ -349,22 +357,26 @@ def fig2_degradation_strip():
 
         sid = int(row["sample_id"])
         sev = {a: config.AGENTS[a]["severity"] for a in AGENTS}
-        panels = [("Clean reference", img, "#666666")]
-        panels.append((f"Blur  $s$={sev['agent_blur']:.1f}",
-                       degradation.agent_degrader("agent_blur")(img.copy(), sid),
-                       COLOR["agent_blur"]))
         # Both illumination directions, because the operator samples between them.
-        panels.append((f"Lighting dark  $s$={sev['agent_lighting']:.1f}",
-                       _illumination(img, sev["agent_lighting"], 2, bright=False),
-                       COLOR["agent_lighting"]))
-        panels.append((f"Lighting bright  $s$={sev['agent_lighting']:.1f}",
-                       _illumination(img, sev["agent_lighting"], 5, bright=True),
-                       COLOR["agent_lighting"]))
-        panels.append((f"Occlusion  $s$={sev['agent_occlusion']:.1f}",
-                       degradation.agent_degrader("agent_occlusion")(img.copy(), sid),
-                       COLOR["agent_occlusion"]))
+        panels = [
+            ("Clean reference", None, img, None),
+            ("Blur", sev["agent_blur"],
+             degradation.agent_degrader("agent_blur")(img.copy(), sid), "agent_blur"),
+            ("Lighting dark", sev["agent_lighting"],
+             _illumination(img, sev["agent_lighting"], 2, bright=False), "agent_lighting"),
+            ("Lighting bright", sev["agent_lighting"],
+             _illumination(img, sev["agent_lighting"], 5, bright=True), "agent_lighting"),
+            ("Occlusion", sev["agent_occlusion"],
+             degradation.agent_degrader("agent_occlusion")(img.copy(), sid), "agent_occlusion"),
+        ]
         rows.append((ds, panels, img.shape[0] / img.shape[1]))
+    return rows
 
+
+def fig2_degradation_strip():
+    import cv2
+
+    rows = _degraded_views()
     ncol = 5
     width = 6.4
     panel_w = width / ncol
@@ -376,7 +388,9 @@ def fig2_degradation_strip():
                           wspace=0.06, hspace=0.30)
 
     for r, (ds, panels, _) in enumerate(rows):
-        for c, (title, im, col) in enumerate(panels):
+        for c, (title, sev, im, branch) in enumerate(panels):
+            col = COLOR[branch] if branch else "#666666"
+            title = title if sev is None else f"{title}  $s$={sev:.1f}"
             ax = fig.add_subplot(gs[r, c])
             ax.imshow(cv2.cvtColor(im, cv2.COLOR_BGR2RGB))
             ax.set_title(title, fontsize=6.6, pad=3.5, color=col)
@@ -1006,17 +1020,27 @@ def fig7_gain_landscape():
 # =============================================================================
 # control -- same-family teams against the heterogeneous team
 # =============================================================================
-def results_overview():
-    """Rank-1 error rate of each branch and of the equal vote, for the README.
+# The README figures share the look of pipeline_overview.png.
+PAGE_INK, PAGE_BAND, PAGE_FUSION = "#141a26", "#eef2f8", "#1f2a44"
+PAGE_COLOR = {"agent_blur": "#2a7fe0", "agent_lighting": "#f07230",
+              "agent_occlusion": "#00b894"}
+PAGE_FONT = {"font.family": "sans-serif",
+             "font.sans-serif": ["Inter", "Segoe UI", "Arial", "DejaVu Sans"]}
 
-    Uses the colours of pipeline_overview.png, the picture it is shown with.
-    """
-    ink, band = "#141a26", "#eef2f8"
-    bars = {"agent_blur": "#2a7fe0", "agent_lighting": "#f07230",
-            "agent_occlusion": "#00b894"}
-    font = {"font.family": "sans-serif",
-            "font.sans-serif": ["Inter", "Segoe UI", "Arial", "DejaVu Sans"]}
-    with plt.rc_context(font):
+
+def save_page(fig, name):
+    """PNG only: these figures are for the README, not for the paper."""
+    FIGDIR.mkdir(exist_ok=True)
+    fig.savefig(FIGDIR / f"{name}.png", dpi=170, pad_inches=0.18)
+    plt.close(fig)
+    print(f"    wrote figures/{name}.png")
+    _built.append(name)
+
+
+def results_overview():
+    """Rank-1 error rate of each branch and of the equal vote."""
+    ink, band = PAGE_INK, PAGE_BAND
+    with plt.rc_context(PAGE_FONT):
         fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.7))
         fig.subplots_adjust(left=0.085, right=0.985, top=0.86, bottom=0.17, wspace=0.24)
         for ax, ds in zip(axes, DATASETS):
@@ -1031,7 +1055,7 @@ def results_overview():
             ax.axhspan(2.55, 3.45, color=band, zorder=0, lw=0)
             for y, a in enumerate(AGENTS):
                 e = (1 - ok[a].mean()) * 100
-                ax.barh(y, e, height=0.36, color=bars[a], zorder=3)
+                ax.barh(y, e, height=0.36, color=PAGE_COLOR[a], zorder=3)
                 ax.text(e + 0.25, y, f"{e:.1f}%", va="center", fontsize=15, color=ink,
                         bbox=dict(fc="white", ec="none", pad=1.5), zorder=2)
                 if a == best:
@@ -1039,7 +1063,7 @@ def results_overview():
                             style="italic", color=ink,
                             bbox=dict(fc="white", ec="none", pad=1.5), zorder=2)
             e, e_best = (1 - fused.mean()) * 100, (1 - ok[best].mean()) * 100
-            ax.barh(3, e, height=0.36, color="#1f2a44", zorder=3)
+            ax.barh(3, e, height=0.36, color=PAGE_FUSION, zorder=3)
             ax.text(e + 0.35, 3, f"{e:.1f}%", va="center", fontsize=15, weight="bold", color=ink)
             ax.text(e + 2.6, 3, f"{e_best - e:.1f} points less than the best branch",
                     va="center", fontsize=12.5, color=ink)
@@ -1065,11 +1089,95 @@ def results_overview():
                          color=ink, pad=14)
             ax.text(1.0, 1.045, f"{len(labels):,} test probes", transform=ax.transAxes,
                     ha="right", va="bottom", fontsize=12.5, color=ink)
-        FIGDIR.mkdir(exist_ok=True)
-        fig.savefig(FIGDIR / "results_overview.png", dpi=170, pad_inches=0.18)
-        plt.close(fig)
-    print("    wrote figures/results_overview.png")
-    _built.append("results_overview")
+        save_page(fig, "results_overview")
+
+
+def errors_overview():
+    """How the rank-1 errors of the three branches overlap.
+
+    The README version of fig3_error_venn: all errors in the circles, the split
+    between missed faces and wrong identities in the text below them.
+    """
+    centres = {"A": (-0.34, 0.20), "B": (0.34, 0.20), "C": (0.0, -0.37)}
+    numbers = {"A": (-0.66, 0.36), "B": (0.66, 0.36), "C": (0.0, -0.76),
+               "AB": (0.0, 0.50), "AC": (-0.43, -0.22), "BC": (0.43, -0.22),
+               "ABC": (0.0, 0.03)}
+    names = {"A": (-0.82, 0.80, "right"), "B": (0.82, 0.80, "left"),
+             "C": (0.62, -0.80, "left")}
+    with plt.rc_context(PAGE_FONT):
+        fig, axes = plt.subplots(1, 2, figsize=(11.0, 5.6))
+        fig.subplots_adjust(left=0.01, right=0.99, top=0.89, bottom=0.0, wspace=0.04)
+        for ax, ds in zip(axes, DATASETS):
+            d, labels, gallery = load(ds)
+            wrong = [~correct(d, a, labels, gallery) for a in AGENTS]
+            missed = [~d[a]["detected"].astype(bool) for a in AGENTS]
+            count, n = _venn_counts(wrong), len(labels)
+            for key, a in zip("ABC", AGENTS):
+                ax.add_patch(Circle(centres[key], 0.64, facecolor=PAGE_COLOR[a],
+                                    alpha=0.24, lw=0, zorder=1))
+                ax.add_patch(Circle(centres[key], 0.64, facecolor="none",
+                                    edgecolor=PAGE_COLOR[a], lw=2.6, zorder=2))
+                x, y, ha = names[key]
+                ax.text(x, y, AGENT_SHORT[a], ha=ha, va="center", fontsize=16,
+                        weight="bold", color=PAGE_INK)
+            for region, (x, y) in numbers.items():
+                centre = region == "ABC"
+                ax.text(x, y, str(count[region]), ha="center", va="center",
+                        fontsize=25 if centre else 17, color=PAGE_INK,
+                        weight="bold" if centre else "normal")
+
+            some = np.logical_or.reduce(wrong)
+            lost = np.logical_or.reduce(missed)
+            named = np.logical_or.reduce([w & ~m for w, m in zip(wrong, missed)])
+            ax.text(0, -1.25, f"All three fail on {count['ABC']} of {n:,} probes "
+                    f"({count['ABC'] / n:.1%})", ha="center", va="center",
+                    fontsize=15, weight="bold", color=PAGE_INK)
+            ax.text(0, -1.52, f"At least one fails on {some.sum()}: a missed face on "
+                    f"{lost.sum()},\na wrong identity on {named.sum()}, both on "
+                    f"{(lost & named).sum()}", ha="center", va="center",
+                    fontsize=12.5, linespacing=1.45, color=PAGE_INK)
+            ax.set_title(DS_TITLE[ds], fontsize=19, weight="bold", color=PAGE_INK, pad=12)
+            ax.set_xlim(-1.62, 1.62); ax.set_ylim(-1.68, 0.92)
+            ax.set_aspect("equal"); ax.axis("off")
+        save_page(fig, "errors_overview")
+
+
+def degradations_overview(rows=None):
+    """What each branch receives: the README version of fig2_degradation_strip."""
+    import cv2
+
+    rows = rows or _degraded_views()
+    width, side, gap = 11.0, 0.05, 0.16
+    w = (width - 2 * side - 4 * gap) / 5
+    title, caption, between = 0.46, 0.62, 0.22
+    heights = [w * ratio for _, _, ratio in rows]
+    height = sum(heights) + len(rows) * (title + caption) + (len(rows) - 1) * between
+    with plt.rc_context(PAGE_FONT):
+        fig = plt.figure(figsize=(width, height))
+        top = height
+        for (ds, panels, _), h in zip(rows, heights):
+            fig.text(side / width, (top - 0.16) / height, DS_TITLE[ds], fontsize=19,
+                     weight="bold", color=PAGE_INK, va="center")
+            bottom = top - title - h
+            for c, (name, sev, im, branch) in enumerate(panels):
+                x = side + c * (w + gap)
+                ax = fig.add_axes([x / width, bottom / height, w / width, h / height])
+                ax.imshow(cv2.cvtColor(im, cv2.COLOR_BGR2RGB), aspect="auto",
+                          interpolation="lanczos")
+                ax.set_xticks([]); ax.set_yticks([])
+                for sp in ax.spines.values():
+                    sp.set_visible(True)
+                    sp.set_linewidth(4.0 if branch else 1.4)
+                    sp.set_color(PAGE_COLOR[branch] if branch else PAGE_INK)
+                centre = (x + w / 2) / width
+                fig.text(centre, (bottom - 0.20) / height, name.replace(" ", ", ", 1)
+                         if branch else name, fontsize=14.5, weight="bold",
+                         color=PAGE_INK, ha="center", va="center")
+                fig.text(centre, (bottom - 0.44) / height, "no degradation"
+                         if sev is None else f"severity {sev:.1f}", fontsize=12.5,
+                         color=PAGE_INK, ha="center", va="center")
+            top = bottom - caption - between
+        save_page(fig, "degradations_overview")
 
 
 def fig_control():
@@ -1143,7 +1251,11 @@ FIGURES = [
     ("2  degradation strip", fig2_degradation_strip, "needs source images + split.csv"),
     ("3  error venn", fig3_error_venn, "always"),
     ("7  gain landscape", fig7_gain_landscape, "needs stress_validation/teams.csv"),
+    # the README versions
     ("README  results overview", results_overview, "always"),
+    ("README  errors overview", errors_overview, "always"),
+    ("README  degradations overview", degradations_overview,
+     "needs source images + split.csv"),
     # the rest of the figure set
     ("4  DET curves", fig4_det_curves, "always"),
     ("5  severity sweep", fig5_severity_sweep, "needs stress_validation/"),
