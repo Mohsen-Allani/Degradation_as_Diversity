@@ -15,19 +15,16 @@ findings/
 notebooks/runs/
 figures/report/
 figures/*.svg
+figures/fig4_*
+figures/fig5_*
+figures/fig6_*
+figures/fig_control*
+figures/supp_*
 
 # Archives and environments
 *.zip
 .venv/
 venv/
-
-# Conference talk prep: not part of the code release
-local_assets/
-docs/
-presentation-plan.md
-figures/presentation/
-I2COMSAPP2026_DegradationAsDiversity.pdf
-*Presentation*.pdf
 
 # Editors and OS
 .vscode/

@@ -18,6 +18,7 @@ Figure set:
   fig4_det_curves          verification behaviour, branches against fusion
   fig5_severity_sweep      the severity selection on the validation split
   fig6_score_normalisation why z-norm is the effective mechanism
+  results_overview         rank-1 error per branch and fusion (README)
   fig_control              absolute equal-vote rank-1 of the five teams
   supp_team_ablation       leave-one-out ablation
   supp_strategy_landscape  every rule at once, rank-1 against EER
@@ -76,7 +77,7 @@ DASH = {
     "equal vote": (), "z-norm equal": (3, 1.5),
     "quality weighted": (6, 2, 1, 2), "baseline (clean)": (1, 1.5),
 }
-# Grouping used by figure 8 and by the paper's Table 4.
+# Grouping used by figure 8 and by the paper's Table 5.
 FAMILY_OF = {
     "equal vote": "unweighted", "median vote": "unweighted",
     "max confidence": "unweighted",
@@ -119,7 +120,7 @@ def style():
 def save(fig, name, dpi=300):
     FIGDIR.mkdir(exist_ok=True)
     fig.savefig(FIGDIR / f"{name}.png", dpi=dpi)
-    fig.savefig(FIGDIR / f"{name}.pdf")
+    fig.savefig(FIGDIR / f"{name}.pdf", metadata={"CreationDate": None})
     plt.close(fig)
     print(f"    wrote figures/{name}.png and .pdf")
     _built.append(name)
@@ -251,7 +252,7 @@ def fig1_framework():
     NAME = {"agent_blur": "Branch 1\nblur",
             "agent_lighting": "Branch 2\nlighting",
             "agent_occlusion": "Branch 3\nocclusion"}
-    H = 0.150
+    H = 0.190
     C = {"probe": (0.005, 0.100), "agent": (0.150, 0.315),
          "net": (0.360, 0.535), "score": (0.580, 0.715), "fuse": (0.795, 0.965)}
     W = {k: v[1] - v[0] for k, v in C.items()}
@@ -282,10 +283,10 @@ def fig1_framework():
           "Identity\n$\\arg\\max\\,\\hat{\\mathbf{s}}$", ls=1.25)
     _arrow(ax, (xf, 0.380), (xf, 0.198), color=COLOR["equal vote"])
 
-    _fbox(ax, C["score"][0] - 0.050, 0.938, W["score"] + 0.100, 0.082,
+    _fbox(ax, C["score"][0] - 0.050, 0.938, W["score"] + 0.100, 0.110,
           "Gallery templates\nsession-1 neutral, SSPP", fc="#f2f2f2", fs=5.8, ls=1.30)
-    _arrow(ax, (C["score"][0] + W["score"] / 2, 0.895),
-           (C["score"][0] + W["score"] / 2, 0.818))
+    _arrow(ax, (C["score"][0] + W["score"] / 2, 0.883),
+           (C["score"][0] + W["score"] / 2, 0.836))
 
     ax.text((C["agent"][0] + C["agent"][1]) / 2, 0.930,
             "three independently degraded\nviews of one probe", ha="center",
@@ -298,7 +299,7 @@ def fig1_framework():
             linespacing=1.45)
     ax.text(0.995, -0.012,
             "$w_k$: branch weights,  $\\tilde{\\mathbf{s}}_k$: rescaled scores\n"
-            "every fusion rule compared is an instance of this form",
+            "weighted rules take this form; median and maximum replace the mean",
             ha="right", va="top", fontsize=5.4, style="italic", color="#555555",
             linespacing=1.40)
     save(fig, "fig1_framework")
@@ -491,11 +492,11 @@ def fig4_det_curves():
                     markeredgewidth=0.4, zorder=z + 1, linestyle="none")
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_xlim(floor, 1); ax.set_ylim(floor, 1)
-        ax.set_xlabel("False match rate")
+        ax.set_xlabel("False accept rate")
         ax.set_title(DS_TITLE[ds], fontsize=8.5, pad=4)
         ax.grid(True, which="major", lw=0.3, color="#dddddd")
         if i == 0:
-            ax.set_ylabel("False non-match rate")
+            ax.set_ylabel("False reject rate")
             ax.annotate("better", xy=(floor * 3, floor * 3), xytext=(30, 22),
                         textcoords="offset points", fontsize=6.2, style="italic",
                         color="#888888",
@@ -526,7 +527,7 @@ def fig4_det_curves():
             y -= dy
 
     fig.text(0.5, 0.004,
-             "grey diagonal: FMR = FNMR;  dot: each system's equal-error point",
+             "grey diagonal: FAR = FRR;  dot: each system's equal-error point",
              ha="center", va="bottom", fontsize=6.2, style="italic", color="#666666")
     save(fig, "fig4_det_curves")
 
@@ -593,7 +594,7 @@ def fig3_error_venn():
                 ax.text(*pos, str(v), ha="center", va="center",
                         fontsize=8.0 if bold else 7.0,
                         weight="bold" if bold else "normal",
-                        color="#111111" if bold else ("#333333" if v else "#bbbbbb"))
+                        color="#111111" if bold else ("#333333" if v else "#777777"))
             total = int(np.logical_or.reduce(err).sum())
             ax.text(0, -1.46, f"any branch: {total}   all three: {shared}",
                     ha="center", va="center", fontsize=6.4, color="#333333")
@@ -613,8 +614,8 @@ def fig3_error_venn():
     fig.subplots_adjust(left=0.035, right=0.995, top=0.945, bottom=0.055,
                         wspace=0.02, hspace=0.07)
     fig.text(0.5, 0.012,
-             "each region counts probes; the bold centre is the set no fusion rule can "
-             "rescue, because every branch failed on it",
+             "each region counts probes; the bold centre counts the probes on which "
+             "all three branches fail",
              ha="center", va="bottom", fontsize=6.2, style="italic", color="#555555")
     save(fig, "fig3_error_venn")
 
@@ -979,7 +980,7 @@ def fig7_gain_landscape():
         ax.set_title(f"{DS_TITLE[ds]}  ({len(t)} admissible assignments)",
                      fontsize=8.2, pad=4)
         ax.set_xlabel("weakest severity in the assignment")
-        ax.text(0.03, 0.955, f"weakest $\geq$ 0.7: {n_gain} of {n_at} gain",
+        ax.text(0.03, 0.955, rf"weakest $\geq$ 0.7: {n_gain} of {n_at} gain",
                 transform=ax.transAxes, fontsize=6.4, va="top", color="#555555")
         ax.grid(True, axis="y", lw=0.3, color="#e6e6e6")
         print(f"    [{ds}] {len(t)} assignments, "
@@ -1005,6 +1006,72 @@ def fig7_gain_landscape():
 # =============================================================================
 # control -- same-family teams against the heterogeneous team
 # =============================================================================
+def results_overview():
+    """Rank-1 error rate of each branch and of the equal vote, for the README.
+
+    Uses the colours of pipeline_overview.png, the picture it is shown with.
+    """
+    ink, band = "#141a26", "#eef2f8"
+    bars = {"agent_blur": "#2a7fe0", "agent_lighting": "#f07230",
+            "agent_occlusion": "#00b894"}
+    font = {"font.family": "sans-serif",
+            "font.sans-serif": ["Inter", "Segoe UI", "Arial", "DejaVu Sans"]}
+    with plt.rc_context(font):
+        fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.7))
+        fig.subplots_adjust(left=0.085, right=0.985, top=0.86, bottom=0.17, wspace=0.24)
+        for ax, ds in zip(axes, DATASETS):
+            d, labels, gallery = load(ds)
+            ok = {a: correct(d, a, labels, gallery) for a in AGENTS}
+            sim, usable = fuse(d, "equal vote")
+            fused = metrics.correct_at_rank(sim, labels, gallery, 1, usable)
+            best = max(AGENTS, key=lambda a: ok[a].mean())
+            p = metrics.mcnemar(ok[best], fused)[2]
+            all_fail = float((~np.stack(list(ok.values()))).all(axis=0).mean()) * 100
+
+            ax.axhspan(2.55, 3.45, color=band, zorder=0, lw=0)
+            for y, a in enumerate(AGENTS):
+                e = (1 - ok[a].mean()) * 100
+                ax.barh(y, e, height=0.36, color=bars[a], zorder=3)
+                ax.text(e + 0.25, y, f"{e:.1f}%", va="center", fontsize=15, color=ink,
+                        bbox=dict(fc="white", ec="none", pad=1.5), zorder=2)
+                if a == best:
+                    ax.text(e + 2.15, y, "best single branch", va="center", fontsize=12.5,
+                            style="italic", color=ink,
+                            bbox=dict(fc="white", ec="none", pad=1.5), zorder=2)
+            e, e_best = (1 - fused.mean()) * 100, (1 - ok[best].mean()) * 100
+            ax.barh(3, e, height=0.36, color="#1f2a44", zorder=3)
+            ax.text(e + 0.35, 3, f"{e:.1f}%", va="center", fontsize=15, weight="bold", color=ink)
+            ax.text(e + 2.6, 3, f"{e_best - e:.1f} points less than the best branch",
+                    va="center", fontsize=12.5, color=ink)
+            ax.plot([all_fail] * 2, [2.6, 3.62], color=ink, lw=1.4, ls=(0, (4, 3)), zorder=4)
+            ax.text(all_fail + 0.12, 3.70, f"all three branches fail: {all_fail:.1f}%",
+                    va="center", fontsize=12, color=ink)
+
+            ax.set_yticks(range(4), [AGENT_SHORT[a] for a in AGENTS] + ["Fusion"], fontsize=15)
+            ax.get_yticklabels()[-1].set_weight("bold")
+            ax.set_ylim(3.95, -0.5)
+            ax.set_xlim(0, 16.5)
+            ax.set_xticks([0, 5, 10, 15], ["0%", "5%", "10%", "15%"], fontsize=12)
+            ax.tick_params(length=0, colors=ink)
+            ax.grid(True, axis="x", color="#e3e7ee", lw=1.0, zorder=0)
+            ax.set_axisbelow(True)
+            for sp in ax.spines.values():
+                sp.set_visible(False)
+            mantissa, exp = f"{p:.1e}".split("e")
+            ax.set_xlabel(f"Rank-1 error rate      exact McNemar p = "
+                          f"{mantissa}$\\times$10$^{{{int(exp)}}}$",
+                          fontsize=12.5, color=ink, labelpad=8)
+            ax.set_title(f"{DS_TITLE[ds]}", loc="left", fontsize=19, weight="bold",
+                         color=ink, pad=14)
+            ax.text(1.0, 1.045, f"{len(labels):,} test probes", transform=ax.transAxes,
+                    ha="right", va="bottom", fontsize=12.5, color=ink)
+        FIGDIR.mkdir(exist_ok=True)
+        fig.savefig(FIGDIR / "results_overview.png", dpi=170, pad_inches=0.18)
+        plt.close(fig)
+    print("    wrote figures/results_overview.png")
+    _built.append("results_overview")
+
+
 def fig_control():
     """Absolute equal-vote rank-1 per team, with 95% bootstrap CIs.
 
@@ -1076,12 +1143,13 @@ FIGURES = [
     ("2  degradation strip", fig2_degradation_strip, "needs source images + split.csv"),
     ("3  error venn", fig3_error_venn, "always"),
     ("7  gain landscape", fig7_gain_landscape, "needs stress_validation/teams.csv"),
+    ("README  results overview", results_overview, "always"),
     # the rest of the figure set
     ("4  DET curves", fig4_det_curves, "always"),
     ("5  severity sweep", fig5_severity_sweep, "needs stress_validation/"),
     ("6  score normalisation", fig6_score_normalisation, "always"),
     ("control  same-family teams", fig_control,
-     "needs findings/10_samefamily_control.csv"),
+     "needs findings/24_team_rank1_ci.csv"),
     # supplementary
     ("supp  team ablation", supp_team_ablation, "always"),
     ("supp  strategy landscape", supp_strategy_landscape, "always"),
