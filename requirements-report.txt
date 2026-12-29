@@ -1,0 +1,13 @@
+# Everything needed to rebuild the tables and figures from the saved results,
+# on any computer: no GPU, no PyTorch, no dataset, no model weights.
+#
+#     pip install -r requirements-report.txt
+
+numpy==2.4.6
+pandas==3.0.3
+matplotlib==3.11.1
+opencv-python==5.0.0.93
+jinja2==3.1.6
+
+# python -m pytest tests
+pytest>=8
