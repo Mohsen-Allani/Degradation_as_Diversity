@@ -48,7 +48,8 @@ def collect(name):
     oracle = fusion.oracle_ceiling([OK[k] for k in branch_keys])
 
     fus, sig = [], []
-    for nm, fn in fusion.STRATEGIES.items():
+    for nm in fusion.PAPER_STRATEGIES:
+        fn = fusion.STRATEGIES[nm]
         fsim, usable = fn(sims, quals, dets)
         s, c = metrics.evaluate(nm, fsim, probe_labels, labels, usable=usable)
         ok = c["ok1"]

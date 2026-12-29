@@ -81,7 +81,8 @@ def main():
     print(comp.to_string(index=False))
 
     frows = []
-    for name, fn in fusion.STRATEGIES.items():
+    for name in fusion.PAPER_STRATEGIES:
+        fn = fusion.STRATEGIES[name]
         fsim, usable = fn(sims, quals, dets)
         s, c = metrics.evaluate(name, fsim, probe_labels, labels, usable=usable)
         s["kind"] = "fusion"
@@ -100,7 +101,7 @@ def main():
         "gain vs equal vote": float(OK[n].mean()) - equal_r1,
         "headroom captured": (float(OK[n].mean()) - best_single) / room if room > 0 else np.nan,
         "errors removed": int((~OK[best_branch]).sum() - (~OK[n]).sum()),
-    } for n in fusion.STRATEGIES]).sort_values("gain vs best branch", ascending=False)
+    } for n in fusion.PAPER_STRATEGIES]).sort_values("gain vs best branch", ascending=False)
     gains["best branch"] = best_branch
     gains["oracle"] = oracle
     gains.to_csv(config.RESULTS_DIR / "fusion_gains.csv", index=False)

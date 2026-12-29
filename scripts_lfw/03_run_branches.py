@@ -69,11 +69,9 @@ def main():
     # faces degraded by each branch profile. Fitting on clean norms alone pins
     # most degraded probes to the quality floor (see masface/quality.py).
     #
-    # It must also be frozen before the test split is read. This used to draw its
-    # degraded magnitudes from balanced_sample(split, ...) — that is the TEST
-    # split, the same leak notebook 01 had. The held-out validation identities
-    # written by 01_build_split.py are disjoint from the test identities, so the
-    # magnitudes come from there instead.
+    # It must also be frozen before the test split is read, so the degraded
+    # magnitudes come from the held-out validation identities written by
+    # 01_build_split.py, which are disjoint from the test identities.
     calib_path = config.ARTIFACTS_DIR / "quality_calibrator.json"
     if calib_path.exists() and not args.force:
         calib = quality.QualityCalibrator.load()

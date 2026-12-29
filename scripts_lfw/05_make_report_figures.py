@@ -46,7 +46,8 @@ def load_dataset(name):
         s, c = metrics.evaluate(nm, sim, probe_labels, labels, usable=det)
         OK[nm], CMC[nm], R1[nm], DET[nm] = c["ok1"], c["cmc"], s["rank-1"], float(det.mean())
 
-    for nm, fn in fusion.STRATEGIES.items():
+    for nm in fusion.PAPER_STRATEGIES:
+        fn = fusion.STRATEGIES[nm]
         fsim, usable = fn(sims, quals, dets)
         s, c = metrics.evaluate(nm, fsim, probe_labels, labels, usable=usable)
         OK[nm], CMC[nm], R1[nm] = c["ok1"], c["cmc"], s["rank-1"]
@@ -63,7 +64,7 @@ def load_dataset(name):
         "oracle": fusion.oracle_ceiling([OK[a] for a in BRANCHES]),
         "n_probes": int(len(probe_labels)), "n_ids": len(labels),
         "probe_labels": probe_labels, "split": split,
-        "strategies": list(fusion.STRATEGIES),
+        "strategies": list(fusion.PAPER_STRATEGIES),
     }
 
 
