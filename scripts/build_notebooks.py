@@ -15,7 +15,7 @@ NB.mkdir(exist_ok=True)
 
 
 def md(text):
-    return {"cell_type": "markdown", "metadata": {}, "source": text.strip().split("\n")}
+    return {"cell_type": "markdown", "metadata": {}, "source": text.strip().splitlines(keepends=True)}
 
 
 def code(text):
@@ -557,8 +557,8 @@ best_single = float(OK[best_agent_name].mean())
 
 report.cards({
     "best branch alone": best_single,
-    "ceiling (at least one right)": (oracle, "no rule can beat this"),
-    "room available": (oracle - best_single, "what fusion can win"),
+    "ceiling (at least one right)": (oracle, "a referee who always picks the right branch"),
+    "room available": (oracle - best_single, "between the best branch and that referee"),
     "all three wrong": int((n_right == 0).sum()),
 })
 report.table(pd.DataFrame({
@@ -573,8 +573,8 @@ overlap = pd.DataFrame(
 report.table(overlap, caption_text="Share of failures the two branches share (1.0 = identical failures)")
 report.note("<b>Room available</b> is the single most important number on this page. It is the gap "
             "between the best branch alone and a hypothetical perfect referee who always picks "
-            "whichever branch happened to be right. No fusion rule can exceed it, so if this gap is "
-            "near zero no fusion strategy can show a gain however well it is designed.")"""),
+            "whichever branch happened to be right. If this gap is near zero, there is almost nothing "
+            "for a fusion rule to win, however well it is designed.")"""),
 
     md("## Step 3 — Ten ways to combine three opinions"),
     code("""
@@ -582,13 +582,12 @@ report.step(3, "Ten ways to combine three opinions",
             "Every rule takes three rows of scores and returns one. They differ only in who they "
             "trust and why.")
 
-report.table(pd.DataFrame({"strategy": list(fusion.DESCRIPTIONS),
-                           "what it does": list(fusion.DESCRIPTIONS.values())}),
+report.table(pd.DataFrame({"strategy": fusion.PAPER_STRATEGIES,
+                           "what it does": [fusion.DESCRIPTIONS[n] for n in fusion.PAPER_STRATEGIES]}),
              caption_text="Implemented in masface/fusion.py")
 report.note("Three families are represented. <b>Equal, median and max</b> ignore quality entirely — "
-            "they are the honest baselines any weighting scheme must beat. <b>The four quality rules</b> "
-            "are the project's actual proposal, in increasing order of how aggressively they favour "
-            "the best-placed branch. <b>The z-norm and Borda rules</b> attack a different problem: "
+            "they are the baselines any weighting scheme must beat. <b>The quality rules</b> trust the "
+            "best-placed branch more, some gently and some aggressively. <b>The z-norm and Borda rules</b> attack a different problem: "
             "a blurred branch's scores are all lower than a sharp branch's, so averaging them raw lets "
             "the sharp branch dominate for the wrong reason.")"""),
 
@@ -597,7 +596,8 @@ report.note("Three families are represented. <b>Equal, median and max</b> ignore
 report.step(4, "Benchmark", "Every rule scored on exactly the same probes, by the same protocol.")
 
 rows = []
-for name, fn in fusion.STRATEGIES.items():
+for name in fusion.PAPER_STRATEGIES:
+    fn = fusion.STRATEGIES[name]
     fsim, usable = fn(sims, quals, dets)
     s, c = metrics.evaluate(name, fsim, probe_labels, labels, usable=usable)
     curves[name] = c; OK[name] = c["ok1"]; FUSED[name] = (fsim, usable)
@@ -630,7 +630,7 @@ gains = pd.DataFrame([{
     "headroom captured": (float(OK[n].mean()) - best_single) / room if room > 0 else np.nan,
     "errors removed": int((~OK[best_agent_name]).sum() - (~OK[n]).sum()),
     "error reduction": 1 - (~OK[n]).sum() / max(1, (~OK[best_agent_name]).sum()),
-} for n in fusion.STRATEGIES]).sort_values("gain vs best branch", ascending=False).reset_index(drop=True)
+} for n in fusion.PAPER_STRATEGIES]).sort_values("gain vs best branch", ascending=False).reset_index(drop=True)
 
 report.table(gains, caption_text=f"Every strategy against the best single branch ({best_agent_name})")
 report.gain_bars(list(gains.strategy), list(gains["gain vs best branch"]), ceiling=room,
@@ -640,7 +640,7 @@ report.note("<b>Gain vs best branch</b> is the headline number: how much better 
             "itself contributes — a rule that beats the best branch but not a plain average has "
             "shown that <i>combining</i> works, not that <i>quality weighting</i> works. "
             "<b>Headroom captured</b> divides the gain by the ceiling from step 2: 100% means the "
-            "rule recovered every probe that any branch got right, and no rule can exceed it.")"""),
+            "rule did as well as always picking a branch that got the probe right.")"""),
 
     md("## Step 5 — Is the gain real?"),
     code("""
@@ -663,8 +663,8 @@ for name in fused.system:
 report.table(pd.DataFrame(sig), caption_text=f"Each strategy against the best single branch ({best_agent_name})")
 report.note("<b>Photos rescued</b> are ones the best branch got wrong and fusion got right; "
             "<b>photos broken</b> are the reverse. The p-value asks whether that imbalance could "
-            "happen by chance. A confidence interval that stays entirely above zero is the claim "
-            "worth putting in the report.")"""),
+            "happen by chance. The gain is taken as real only if the confidence interval also "
+            "stays above zero.")"""),
 
     code("""
 RUN_CONTROL = True   # re-runs three extra branches on a small subset; a few minutes on GPU
@@ -724,7 +724,7 @@ proposed = fused[fused.system == "quality weighted"].iloc[0]
 report.cards({
     "best branch alone": best_single,
     "quality-weighted fusion": proposed["rank-1"],
-    "collaborative gain": (proposed["rank-1"] - best_single, "the project hypothesis"),
+    "collaborative gain": (proposed["rank-1"] - best_single, "against the best branch"),
     "best rule overall": (winner["system"], f"{winner['rank-1']:.4f}"),
 })
 report.verdict(proposed["rank-1"] > best_single,
@@ -732,7 +732,7 @@ report.verdict(proposed["rank-1"] > best_single,
                else "Collaborative performance does not exceed individual performance.")
 
 win_sim, win_usable = FUSED[winner["system"]]
-rep = metrics.verification_report(f"MAS — {winner['system']}", win_sim, probe_labels, labels,
+rep = metrics.verification_report(f"Fusion — {winner['system']}", win_sim, probe_labels, labels,
                                   usable=win_usable)
 report.metric_sheet(rep, heading=f"Best fusion rule ({winner['system']}) — verification behaviour")
 
@@ -757,8 +757,8 @@ cells_10 = [
        "close to MagFace's published LFW accuracy. Its only job in the paper is to show "
        "the recognition stack is correctly integrated, so that low numbers on the degraded "
        "benchmarks are attributable to the degradations, not to a broken pipeline.\n\n"
-       "Standalone: not per-dataset, not part of `run_all.py`. Needs `data/lfw/pairs.csv` "
-       "and the LFW-deepfunneled images."),
+       "Standalone: not per-dataset, not part of `run_all.py`. Needs the official pairs list, "
+       "`data/lfw/pairs.txt` (or its CSV version, `pairs.csv`), and the LFW-deepfunneled images."),
     md("## Setup"),
     code("""
 import os
@@ -793,15 +793,15 @@ report.step(1, "The official pairs",
 def lfw_path(name, num):
     return str(config.LFW_IMAGES / name / f"{name}_{int(num):04d}.jpg")
 
-pairs = pd.read_csv(config.LFW_PAIRS)
-# Official pairs.csv: matched rows have 3 fields (name, n1, n2),
-# mismatched rows have 4 (name1, n1, name2, n2).
+# After a header line, matched rows have 3 fields (name, n1, n2) and mismatched
+# rows have 4 (name1, n1, name2, n2). pairs.txt separates them with tabs, the CSV
+# version with commas.
 rows = []
-for r in pairs.itertuples(index=False):
-    vals = [v for v in r if pd.notna(v) and v != ""]
+for line in config.LFW_PAIRS.read_text(encoding="utf-8").splitlines()[1:]:
+    vals = line.replace(",", "\t").strip().split("\t")
     if len(vals) == 3:
         rows.append((lfw_path(vals[0], vals[1]), lfw_path(vals[0], vals[2]), 1))
-    else:
+    elif len(vals) == 4:
         rows.append((lfw_path(vals[0], vals[1]), lfw_path(vals[2], vals[3]), 0))
 pairs = pd.DataFrame(rows, columns=["path_a", "path_b", "same"])
 assert len(pairs) == 6000, f"expected 6000 pairs, got {len(pairs)}"
@@ -832,8 +832,7 @@ report.note("A missed detection scores the pair with similarity -1, i.e. it is c
     code("""
 report.step(3, "Ten-fold verification accuracy",
             "For each fold, the accept/reject threshold is chosen on the other nine folds "
-            "and applied unseen — the standard protocol, so the number is comparable "
-            "with published results.")
+            "and applied unseen, as the standard protocol asks.")
 
 ia = pairs.path_a.map(lookup).to_numpy(); ib = pairs.path_b.map(lookup).to_numpy()
 ok = detected[ia] & detected[ib]
@@ -858,14 +857,13 @@ report.table(pd.DataFrame({"fold": np.arange(10), "accuracy": accs}),
              caption_text="Per-fold accuracy, threshold chosen on the other nine folds")
 pd.DataFrame({"fold": np.arange(10), "accuracy": accs}).to_csv(
     config.ROOT / "results" / "lfw_verification.csv", index=False)
-report.note("This is the number that says the front-end is right, and getting there took a "
-            "correction. With the detector keeping its highest-scoring face this test read "
+report.note("This number checks that the front-end is integrated correctly. With the detector keeping its highest-scoring face this test read "
             "0.9800: on 120 of the 7,701 images the top-scoring detection is a bystander rather "
             "than the labelled subject, because detection score measures how confidently a region "
             "is a face, not whose face it is. Selecting instead by bounding-box area penalised by "
             "distance from the frame centre (see masface.detection._pick) recovers 0.9958. The "
             "residual gap to the published ~0.998 is expected: that figure is measured on "
-            "pre-aligned crops, whereas every image here passes through this project's own SCRFD "
+            "pre-aligned crops, whereas every image here passes through the SCRFD "
             "detection and alignment. Original and deep-funneled LFW images were both tested and "
             "differ by under half a point, so the image source is not a factor.")"""),
 ]
@@ -944,7 +942,7 @@ report.table(wide, caption_text="Rank-1 per system, side by side", highlight="ki
     md("## Step 3 — Collaborative gain"),
     code("""
 report.step(3, "Collaborative gain",
-            "The project hypothesis, checked independently on each benchmark.")
+            "Fusion against the best single branch, on each benchmark separately.")
 
 rows = []
 for ds in DATASETS:
