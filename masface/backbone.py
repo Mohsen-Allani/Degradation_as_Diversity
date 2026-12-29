@@ -1,9 +1,16 @@
-"""iResNet backbone.
-
-Vendored from the official MagFace repository (github.com/IrvingMeng/MagFace,
-Apache-2.0). Only the architecture is kept; pretrained weights are loaded
-separately in ``recognition.py``.
-"""
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+# SPDX-FileCopyrightText: 2019 Evgeny Nizhibitsky
+#
+# Source: models/iresnet.py of MagFace, https://github.com/IrvingMeng/MagFace
+# (Apache-2.0, see LICENSES/Apache-2.0.txt). The upstream file has no copyright
+# line. It closely matches insightface/iresnet.py of
+# https://github.com/nizhib/pytorch-insightface (MIT, see LICENSES/MIT.txt).
+#
+# Modified by the authors of this repository: the `pretrained`, `progress` and
+# `arch` arguments, the length check on `replace_stride_with_dilation` and the
+# original comments and docstrings were removed, and the code was reformatted.
+# The network layers are unchanged.
+"""iResNet backbone. Pretrained weights are loaded separately in ``recognition.py``."""
 
 import torch
 from torch import nn
