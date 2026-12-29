@@ -7,12 +7,13 @@ This module builds a parallel tree of downscaled lossless PNG copies (long side
 them.
 
 Downscaling is part of the protocol: it is applied identically to gallery and
-probes, before any degradation, and it does not change what the models read,
-since SCRFD detects on a 640x640 resize and MagFace consumes a 112x112 crop.
+probes, before any degradation. It has little effect on the model inputs, which
+are a 640x640 resize for SCRFD and a 112x112 crop for MagFace.
 Images already at or below ``CACHE_MAX_SIDE`` (all of KinectFaceDB, at 256x256)
 are used in place.
 """
 
+import hashlib
 import json
 import os
 import threading
@@ -40,7 +41,8 @@ def cache_path_for(src, cache_dir=None, data_dir=None):
     try:
         rel = src.resolve().relative_to(data_dir.resolve())
     except ValueError:
-        rel = Path(f"_ext/{abs(hash(str(src.resolve()))):016x}_{src.name}")
+        key = hashlib.sha1(str(src.resolve()).encode("utf-8")).hexdigest()[:16]
+        rel = Path(f"_ext/{key}_{src.name}")
     return (cache_dir / rel).with_suffix(".png")
 
 

@@ -1,4 +1,6 @@
-"""Pre-flight check: reports anything missing before a run starts.
+"""Pre-flight check for the full GPU run: reports anything missing.
+
+Rebuilding the tables and figures needs none of this, only requirements-report.txt.
 
 Checks the Python version, the required packages, duplicate OpenCV and
 ONNXRuntime installations, GPU visibility for both torch and onnxruntime, the
@@ -42,7 +44,7 @@ def main():
 
     def py():
         v = sys.version_info
-        return v >= (3, 9), f"Python {v.major}.{v.minor}.{v.micro}"
+        return v >= (3, 11), f"Python {v.major}.{v.minor}.{v.micro}"
 
     def deps():
         missing = []
@@ -143,9 +145,10 @@ def main():
 
     print()
     if problems:
-        print("NOT READY. Fix:", ", ".join(problems))
+        print("Tables and figures: only requirements-report.txt is needed.")
+        print("Full GPU run: NOT READY. Fix:", ", ".join(problems))
         return 1
-    print("READY. Next: python scripts/build_cache.py, then notebooks 01-05.")
+    print("READY for the full GPU run. Next: python scripts/build_cache.py --dataset lffd")
     return 0
 
 

@@ -437,6 +437,7 @@ def main():
     # run whose results are not on disk reports itself as skipped.
     import importlib
 
+    failed = []
     for mod, fn in (("borda_recompute", "main"),
                     ("team_absolute", "main"),
                     ("ablation_samefamily", "report"),
@@ -449,7 +450,10 @@ def main():
             print(f"\n--- {mod}.{fn}() ---")
             getattr(m, fn)()
         except Exception as exc:                                    # noqa: BLE001
-            print(f"  {mod}: skipped ({type(exc).__name__}: {exc})")
+            print(f"  {mod}: FAILED ({type(exc).__name__}: {exc})")
+            failed.append(mod)
+    if failed:
+        sys.exit(f"\n{len(failed)} analysis script(s) failed: {', '.join(failed)}")
 
 
 if __name__ == "__main__":

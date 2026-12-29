@@ -277,6 +277,7 @@ def main():
     pd.set_option("display.width", 250)
 
     absolute = absolute_comparison()
+    (ROOT / "findings").mkdir(exist_ok=True)
     absolute.to_csv(ROOT / "findings" / "21_team_absolute.csv", index=False)
     print("--- absolute equal-vote rank-1, heterogeneous vs each control ---")
     print(absolute.to_string(index=False, float_format=lambda v: f"{v:.4f}"))

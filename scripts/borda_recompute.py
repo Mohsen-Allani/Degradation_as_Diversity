@@ -1,4 +1,4 @@
-"""The Borda row of Table 4, and the rank-1 spread across the fusion rules.
+"""The Borda row of Table 5, and the rank-1 spread across the fusion rules.
 
 ``fusion.borda_rank`` is the plain Borda count of Ho, Hull and Srihari (1994):
 every branch that saw a face contributes its full ranking, unweighted. The
@@ -7,7 +7,7 @@ comparison but is excluded from the paper's tables.
 
 Recomputes, for both datasets and with no GPU:
 
-* the Borda row of Table 4 (rank-1, rank-5, EER, FTA) under both rules;
+* the Borda row of Table 5 (rank-1, rank-5, EER, FTA) under both rules;
 * Borda against the best single branch: exact McNemar and a paired bootstrap CI;
 * the rank-1 spread over the nine combination rules and over the eight
   score-level rules.
@@ -95,11 +95,12 @@ def main():
 
     borda = pd.DataFrame(borda_rows)
     spread = pd.DataFrame(spread_rows)
+    (ROOT / "findings").mkdir(exist_ok=True)
     borda.to_csv(ROOT / "findings" / "19_borda_plain.csv", index=False)
     spread.to_csv(ROOT / "findings" / "20_rule_spread.csv", index=False)
 
     pd.set_option("display.width", 250)
-    print("--- Table 4, Borda row ---")
+    print("--- Table 5, Borda row ---")
     print(borda.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
     print("\n--- rank-1 spread across the rule sets ---")
     print(spread.to_string(index=False, float_format=lambda v: f"{v:.4f}"))

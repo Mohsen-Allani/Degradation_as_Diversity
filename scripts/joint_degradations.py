@@ -130,6 +130,7 @@ def report():
         print("nothing to report yet")
         return
     df = pd.DataFrame(rows)
+    (ROOT / "findings").mkdir(exist_ok=True)
     out = ROOT / "findings" / "15_joint_degradations.csv"
     df.to_csv(out, index=False)
     pd.set_option("display.width", 250)

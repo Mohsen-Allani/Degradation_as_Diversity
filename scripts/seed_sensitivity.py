@@ -152,6 +152,7 @@ def report():
         return
     per = pd.concat(per, ignore_index=True)
     summ = pd.DataFrame(summ)
+    (ROOT / "findings").mkdir(exist_ok=True)
     per.to_csv(ROOT / "findings" / "13_seed_sensitivity.csv", index=False)
     summ.to_csv(ROOT / "findings" / "13_seed_sensitivity_summary.csv", index=False)
     pd.set_option("display.width", 260)

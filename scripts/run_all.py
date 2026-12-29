@@ -194,7 +194,7 @@ def main():
     if args.out_dir is None:
         args.out_dir = str(NOTEBOOKS / "runs" / args.dataset)
 
-    plan = ([STRESS] if args.with_stress else []) + PIPELINE
+    plan = ([STRESS] if args.with_stress or args.only == "08" else []) + PIPELINE
     if args.only:
         plan = [p for p in plan if p[0].startswith(args.only)]
     elif args.start:
@@ -240,7 +240,7 @@ def main():
             print("  " + first_error(proc, name, args.out_dir).replace("\n", "\n  "))
             if not args.continue_on_error:
                 print("\n  stopping. Fix it and resume with:")
-                print(f"     python scripts/run_all.py --from {name[:2]}\n")
+                print(f"     python scripts/run_all.py --dataset {args.dataset} --from {name[:2]}\n")
                 break
         if i < len(plan) and args.pause:
             time.sleep(args.pause)

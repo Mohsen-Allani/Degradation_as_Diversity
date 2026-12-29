@@ -3,9 +3,9 @@
 The main experiment fuses three branches that fail differently (blur, lighting,
 occlusion). This control replaces them with three branches that fail the same
 way: one degradation family at that family's selected severity, differing only in
-the jitter seed and, for occlusion, in the eye-or-mouth draw the seed controls.
-A gain that survives is an averaging effect; a gain that collapses is evidence
-that complementarity does the work.
+the jitter seed and in the draws that seed controls (dark or bright for lighting,
+eyes or mouth for occlusion). Teams are compared on the accuracy they reach, not
+only on the gain over their own best member.
 
 One control team per family per dataset. Member 1 is the reported branch itself,
 reused rather than re-degraded; members 2 and 3 are seeds 11 and 12, which are

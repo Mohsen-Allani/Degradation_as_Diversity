@@ -55,7 +55,7 @@ def verification_scores(sim, probe_labels, gallery_labels):
     return sim[match], sim[~match]
 
 
-def eer_far_frr(genuine, impostor, n=500):
+def eer_far_frr(genuine, impostor, n=2000):
     lo = min(genuine.min(), impostor.min())
     hi = max(genuine.max(), impostor.max())
     thr = np.linspace(lo, hi, n)

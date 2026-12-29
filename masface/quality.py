@@ -7,10 +7,10 @@ so that the branches can be weighted against each other.
 
 The calibrator is fitted on clean and degraded faces together. Clean gallery
 magnitudes sit in a narrow band around 30, so a scale built from clean images
-alone pins most degraded probes to the floor (53.5% at the floor, IQR 0.16),
-which reduces quality weighting to a multiplication by a constant. Fitting on the
-pooled distribution gives 0.1% and 0.46, with mean quality correlating with
-accuracy at Spearman +0.955.
+alone pins 83.4% of the degraded KinectFaceDB validation probes and 94.6% of the
+LFFD ones to the floor, which reduces quality weighting to a multiplication by a
+constant. Fitting on the pooled distribution leaves almost no probe at the floor
+and restores an interquartile range of 0.43 and 0.44.
 
 The map is logistic rather than percentile min-max because it is strictly
 monotone and never saturates: a heavily degraded branch keeps a small non-zero

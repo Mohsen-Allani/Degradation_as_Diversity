@@ -29,7 +29,8 @@ MAGFACE_WEIGHTS = MODELS_DIR / "magface_iresnet100_ms1mv2.pth"
 # LFW (backbone sanity check only: standard 6,000-pair verification protocol)
 LFW_DIR = DATA_DIR / "lfw"
 LFW_IMAGES = LFW_DIR / "lfw"
-LFW_PAIRS = LFW_DIR / "pairs.csv"
+LFW_PAIRS = next((p for p in (LFW_DIR / "pairs.csv", LFW_DIR / "pairs.txt") if p.exists()),
+                 LFW_DIR / "pairs.txt")
 
 # KinectFaceDB (EURECOM): 52 subjects x 2 sessions x 9 variations, 256x256 RGB BMP
 KINECT_ROOT = DATA_DIR / "Kinect_Face_Database"
@@ -73,9 +74,9 @@ LFFD_PROBE_VARIATIONS = [
 # --- Image cache and I/O ---
 # LFFD renders are ~8.5 MB BMPs (~34 GB total), so reading them dominates every
 # pass. The cache holds a downscaled PNG copy of any image wider than
-# CACHE_MAX_SIDE; smaller images are used in place. Downscaling costs nothing
-# here because SCRFD detects on a 640x640 resize and MagFace reads a 112x112
-# crop. Set MASFACE_CACHE_DIR to put the cache on a faster disk.
+# CACHE_MAX_SIDE; smaller images are used in place. Downscaling has little
+# effect here because SCRFD detects on a 640x640 resize and MagFace reads a
+# 112x112 crop. Set MASFACE_CACHE_DIR to put the cache on a faster disk.
 CACHE_MAX_SIDE = 1024
 CACHE_DIR = Path(os.environ.get("MASFACE_CACHE_DIR", str(DATA_DIR / "_cache")))
 CACHE_PNG_LEVEL = 1                      # 0-9; low = faster write and faster decode
@@ -129,11 +130,6 @@ def _load_agents(dataset):
 
 AGENTS, AGENTS_SOURCE = _load_agents(DATASET)
 AGENT_NAMES = list(AGENTS)
-
-# Images per identity used when fitting the quality calibrator on degraded faces
-# as well as clean ones. Small on purpose: it only has to cover the range of
-# feature magnitudes the branches produce.
-CALIBRATION_PER_ID = 2
 
 # --- Degradation geometry (dataset-dependent) ---
 # The occlusion branch draws one black band over the source image before

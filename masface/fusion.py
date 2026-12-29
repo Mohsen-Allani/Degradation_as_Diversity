@@ -240,9 +240,11 @@ DESCRIPTIONS = {
 
 
 def oracle_ceiling(ok_per_agent):
-    """Share of probes at least one branch got right: the ceiling for fusion.
+    """Share of probes at least one branch got right.
 
-    Not a rule; no system can pick the correct branch after the fact. Reported so
-    a fusion gain can be read against the headroom available.
+    Not a rule: it is the accuracy of a system always told which branch to trust.
+    Reported so a fusion gain can be read against the headroom available. Combining
+    scores can occasionally recover a probe all three branches miss, so it is a
+    reference level rather than a strict bound.
     """
     return float(np.stack(ok_per_agent).any(axis=0).mean())
