@@ -2,278 +2,304 @@
 
 ### Score-Level Fusion of Complementary Degraded Views for Face Recognition
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](requirements.txt)
 [![Conference](https://img.shields.io/badge/I2COMSAPP-2026-00539A.svg)](#citation)
-[![Status](https://img.shields.io/badge/paper-to%20appear%20%E2%80%94%20Springer%20LNNS-lightgrey.svg)](#citation)
+[![Paper](https://img.shields.io/badge/paper-to%20appear%2C%20Springer%20LNNS-lightgrey.svg)](#citation)
+[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](requirements.txt)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Mohsen Allani, Laila Ouannes, Sami Gazzah**
+**Mohsen Allani, Laila Ouannes, Sami Gazzah**<br>
 LATIS – Laboratory of Advanced Technology and Intelligent Systems, Université de Sousse, Tunisia
 
-Code and saved results for the paper above, to appear in *I2COMSAPP 2026* (Springer, Lecture Notes in
-Networks and Systems). This repository contains the full pipeline, the evaluation protocol and the
-score matrices needed to reproduce every table and figure without a GPU, a dataset or model weights.
+When several cameras observe the same person, each image may be damaged in its own way: one
+is blurred, one is badly lit, one is partly covered. Instead of restoring one view or keeping
+only the best, this work combines the recognition scores of all of them. No public database
+records people this way, so three branches see the same photo through synthetic blur, lighting
+and occlusion, and share one frozen face detector and recogniser.
 
----
+**The three damaged views together reach 98.50% and 99.30% rank-1 accuracy on two databases,
+against 94.87% and 95.80% for the best single view.**
 
-A single face image captured in the wild carries one particular defect: it is out
-of focus, or badly lit, or partly covered. Instead of trying to restore it, this
-work observes the same probe through three branches, each of which applies a
-different synthetic degradation (blur, lighting with sensor noise, occlusion) to
-the full frame before detection, and fuses the three similarity score rows into
-one decision. The branches therefore fail on largely disjoint images, which is
-what the fusion can exploit: across two cross-session single-sample benchmarks,
-KinectFaceDB and IST-EURECOM LFFD, an unweighted equal vote over the three
-branches reaches 98.50% and 99.30% rank-1 against 94.87% and 95.80% for the best
-single branch, closing most of the gap to the 99.79% / 99.90% clean reference.
-Ten fusion strategies — eight score-level rules, a rank-level Borda count, and a
-best-quality selection baseline — are compared under one protocol, with exact
-McNemar tests, paired bootstrap confidence intervals and an oracle ceiling, and
-the gain is shown not to be an averaging artefact: teams whose three members
-share a degradation family gain far less, and what gain they do show comes from
-the probes on which their members happened to fail differently.
+<p align="center"><img src="figures/pipeline_overview.png" alt="One test photo seen through blur, lighting and occlusion. The detector finds no face in the lighting view, which casts no vote; the blur and occlusion views both match the right person, and fusion returns the correct identity." width="900"></p>
 
-<p align="center"><img src="figures/pipeline_overview.png" alt="Pipeline: three degraded branches share one frozen detector and backbone, fused at the score level" width="900"></p>
+*One test photo of KinectFaceDB with its real scores. The lighting branch loses the face, the
+other two still recognise it, and fusion returns the right person.*<br>
+<sub>Face images: KinectFaceDB, EURECOM [[1]](#references). Degradations added by the authors.</sub>
 
-## Contents
+[Results](#results) · [Why it works](#why-it-works) · [Rebuild the tables and figures](#rebuild-the-tables-and-figures) · [Method](#method) · [Protocol](#protocol) · [Limitations](#limitations) · [Full experiment](#run-the-full-experiment) · [Citation](#citation)
 
-- [Installation](#installation)
-- [Data](#data)
-- [Model weights](#model-weights)
-- [Protocol](#protocol)
-- [Results](#results)
-- [Why fusion works](#why-fusion-works)
-- [Reproducing the results](#reproducing-the-results)
-- [Layout](#layout)
-- [Citation](#citation)
-- [License](#license)
+## Results
 
-## Installation
+Rank-1 accuracy: the share of test photos (probes) for which the right person
+comes first.
+
+| System | KinectFaceDB | IST-EURECOM LFFD |
+|---|---|---|
+| Best single branch | 94.87% (occlusion) | 95.80% (lighting) |
+| **Equal-vote fusion of the three branches** | **98.50%** | **99.30%** |
+| Gain, with 95% confidence interval | +3.63 points [1.92, 5.56] | +3.50 points [2.70, 4.35] |
+| Exact McNemar test | p = 1.5×10⁻⁵ | p = 1.0×10⁻¹⁷ |
+| Reference without any degradation | 99.79% | 99.90% |
+
+<p align="center"><img src="figures/results_overview.png" alt="Rank-1 error rates. KinectFaceDB: blur 12.0%, lighting 14.1%, occlusion 5.1%, fusion 1.5%. LFFD: blur 5.8%, lighting 4.2%, occlusion 6.6%, fusion 0.7%." width="900"></p>
+
+- **Random seeds.** The gain holds at p < 10⁻⁴ for all five seed draws of the degradations.
+- **Fusion rules.** Each of the eight score-level rules beats the best branch, at p < 2×10⁻⁴.
+- **Another recogniser.** With ArcFace instead of MagFace the gain is smaller but still
+  significant: +1.92 points (p = 0.004) and +0.35 points (p = 0.039).
+
+## Why it works
+
+Fusion helps when the branches fail on different photos. All three fail together on only 7 of
+the 468 KinectFaceDB probes and 8 of the 2,000 LFFD probes, and more than 80% of the
+probes that defeat any branch defeat only one.
+
+<p align="center"><img src="figures/fig3_error_venn.png" alt="Venn diagrams of the errors of the three branches on both databases, split into photos where no face was detected and photos given the wrong identity" width="760"></p>
+
+*Fig. 4 of the paper. Errors of the three branches: all errors, faces not detected, and wrong
+identities. On KinectFaceDB fusion mostly makes up for faces a branch did not detect; on LFFD
+it also corrects wrong identities (+1.05 points where all branches found the face,
+p = 1.8×10⁻⁴).*
+
+Is this diversity, or only the effect of averaging three scores? The control teams use one
+kind of degradation three times, with different random seeds:
+
+| Team (equal vote) | KinectFaceDB | IST-EURECOM LFFD |
+|---|---|---|
+| **Blur + lighting + occlusion** | **98.50%** | **99.30%** |
+| Blur ×3 | 90.17% | 94.60% |
+| Lighting ×3 | 95.30% | 98.80% |
+| Occlusion ×3 | 98.72% | 98.05% |
+
+Five of the six control teams end below the mixed team. The exception, occlusion on
+KinectFaceDB, differs from it by a single photo. Lighting on
+KinectFaceDB and occlusion on LFFD gain more over their own best member (+9.40 and +4.30
+points), but from a lower start.
+
+## Rebuild the tables and figures
+
+The score matrices of every run are saved in `results/`, so this part needs no GPU, no
+dataset and no model weights. With Python 3.11 or later:
 
 ```bash
 git clone https://github.com/Mohsen-Allani/Degradation_as_Diversity.git
 cd Degradation_as_Diversity
-python -m venv .venv
+pip install -r requirements-report.txt
+
+python -m pytest tests                # checks the main results, a few seconds
+python scripts/export_findings.py     # all result tables, in findings/ (several minutes)
+python scripts/make_figures.py        # the figures, in figures/
 ```
 
-Activate the environment, then install the dependencies:
+Use a virtual environment if you have other projects. Two things need more than the saved
+scores: the picture of the degraded views (Fig. 2 of the paper) reads the original photos, and
+the time per photo has to be measured on a GPU. `pipeline_overview.png` was made separately,
+from a real run.
 
-```powershell
-.venv\Scripts\Activate.ps1          # Windows PowerShell
-```
+<details>
+<summary>Which file holds which table of the paper</summary>
 
-```bash
-source .venv/bin/activate           # Linux / macOS
-```
-
-```bash
-# install PyTorch first, matched to your CUDA version, from https://pytorch.org
-pip install -r requirements.txt
-
-python scripts/verify_setup.py      # reports anything still missing
-```
-
-Tested with Python 3.11.15 and torch 2.11.0+cu128 on an NVIDIA GTX 1650 (4 GB)
-under Windows 11. Install exactly one OpenCV distribution and exactly one
-ONNXRuntime: two of either in the same environment is a common cause of a silent
-crash. Reproducing the tables and figures from the saved results needs no GPU.
-
-## Data
-
-Both face databases belong to their owners and must be requested from them. They
-are not redistributed here.
-
-| Database | Obtain from |
+| In the paper | In `findings/` |
 |---|---|
-| KinectFaceDB (EURECOM) | <http://rgb-d.eurecom.fr/> |
-| IST-EURECOM LFFD | <https://lffd.eurecom.fr> (the 50 subjects captured at IST are distributed separately by Instituto de Telecomunicações) |
-| LFW | <http://vis-www.cs.umass.edu/lfw/> — only for the backbone sanity check |
+| Table 1, selected severities | `06_agent_configuration.csv` |
+| Table 2, cost of the degradations | `01_main_results.csv` |
+| Table 3, complementarity and significance | `02_agent_complementarity.csv`, `03_significance_tests.csv` |
+| Table 4, control teams | `10_samefamily_control.csv`, `21_team_absolute.csv`, `23_joint_team.csv` |
+| Table 5, fusion rules, and our rows of Table 6 | `01_main_results.csv` |
+| Five seed draws | `13_seed_sensitivity_summary.csv` |
+| ArcFace instead of MagFace | `14_backbone_arcface.csv` |
 
-Expected layout under `data/`, with the `Train` and `Test` folders being
-sessions 1 and 2:
+The published results quoted in Table 6 come from the papers cited there.
+
+</details>
+
+## Method
+
+Each branch applies one kind of degradation to the whole photo, **before** face detection. A
+branch can therefore lose the face completely, and this counts as its error.
+
+<p align="center"><img src="figures/fig2_degradation_strip.png" alt="A clean photo from each database beside its blurred, darkened, brightened and partly covered versions" width="820"></p>
+
+*Fig. 2 of the paper. What each branch receives, at the severity s chosen on validation data.*<br>
+<sub>Face images: top row, KinectFaceDB, EURECOM [[1]](#references); bottom row, IST-EURECOM Light Field Face Database, subject 001, Instituto de Telecomunicações – Instituto Superior Técnico, Lisbon [[2]](#references). Degradations added by the authors.</sub>
+
+1. **Detect and align.** SCRFD [[3]](#references) finds the face and its landmarks.
+2. **Recognise.** MagFace iResNet100 [[4]](#references) compares it with one enrolled photo per
+   person. The length of its feature vector also serves as a quality score.
+3. **Fuse.** The three rows of scores become one. A branch that found no face has no vote.
+
+Ten ways to fuse are compared: eight score-level rules (equal vote, median, maximum, three
+weighted by quality, two after z-score normalisation), one rank-level rule (Borda count), and
+one baseline that keeps only the view of best quality. The plain equal vote is as good as or
+better than every other rule in rank-1 accuracy; weighting by quality brings no gain.
+
+## Protocol
+
+- **Gallery.** One neutral, frontal photo per person from session 1, never degraded.
+- **Validation.** The other session-1 photos: 416 for KinectFaceDB, and 1,000 of 1,900 for
+  LFFD (10 per person, seed 42). The severities and the quality calibrator use session 1 only.
+- **Test.** All session-2 photos: 468 for KinectFaceDB (52 people × 9 variations) and 2,000
+  for LFFD (100 people × 20 variations).
+- **Missed faces.** A photo whose face is never detected stays in the count, as an error.
+
+<details>
+<summary>How the severity of each degradation was chosen</summary>
+
+Nine severities per family were tried on the validation photos. The selected combination is
+the one with the largest gain of the fused team over its own best branch.
+
+<p align="center"><img src="figures/fig7_gain_landscape.png" alt="Validation gain of every combination of severities, plotted against the weakest severity it contains; a star marks the selected combination" width="820"></p>
+
+*Fig. 3 of the paper. Fusion starts to help once every branch is clearly degraded.*
+
+</details>
+
+## Limitations
+
+- The degradations are synthetic, and the three views share the same pose and moment. Real
+  cameras would differ in both, so a test on real multi-camera images is still needed.
+- The result without degradation is a reference: in the situation studied here, no clean image
+  is available.
+- KinectFaceDB is small (52 people, 468 test photos), so its confidence intervals are wide.
+- The severities were selected for MagFace. With ArcFace the gain is smaller.
+
+## Run the full experiment
+
+This needs an NVIDIA GPU, the two databases and the model weights. The results were produced
+with Python 3.11.15 and PyTorch 2.11.0+cu128 on a GTX 1650 (4 GB), under Windows 11. A new GPU
+run can differ slightly from the saved scores.
+
+### 1. Install
+
+Install [PyTorch](https://pytorch.org) for your CUDA version first, then:
+
+```bash
+pip install -r requirements.txt
+pip uninstall -y onnxruntime onnxruntime-gpu      # insightface installs a second, CPU-only copy
+pip install onnxruntime-gpu==1.22.0
+python scripts/verify_setup.py                    # lists anything still missing
+```
+
+### 2. Data
+
+Apart from the sample photos in the figures, the databases are not redistributed here. They
+must be requested from their owners. EURECOM does not accept requests for KinectFaceDB from
+students: a representative of the organisation has to ask.
+
+| Database | Where |
+|---|---|
+| KinectFaceDB [[1]](#references) | [rgb-d.eurecom.fr](https://rgb-d.eurecom.fr/) |
+| IST-EURECOM LFFD [[2]](#references) | [EURECOM](https://lffd.eurecom.fr/) and [Instituto de Telecomunicações](http://www.img.lx.it.pt/LFFD/), 50 people each |
+| LFW [[5]](#references), optional | the original site is offline; see its [archived page](https://web.archive.org/web/20250105084504/https://vis-www.cs.umass.edu/lfw/) |
+
+LFW serves to check the recogniser (99.58% ± 0.29 on its standard pairs), and for an extra
+experiment that is not in the paper: [scripts_lfw/](scripts_lfw/README.md).
+
+<details>
+<summary>Expected folders, and the image cache</summary>
+
+`Train` and `Test` are sessions 1 and 2:
 
 ```
 data/
   Kinect_Face_Database/
-    Train/0001/rgb_0001_s1_Neutral.bmp ...     # 52 identities x 9 variations
+    Train/0001/rgb_0001_s1_Neutral.bmp ...     # 52 people x 9 variations
     Test/0001/rgb_0001_s2_Neutral.bmp  ...
   LFFD_Database/
-    Train/001/NFF.bmp ...                      # 100 identities x 20 variations
+    Train/001/NFF.bmp ...                      # 100 people x 20 variations
     Test/001/NFF.bmp  ...
   lfw/
     lfw/<Person_Name>/<Person_Name>_0001.jpg ...
-    pairs.csv
+    pairs.txt                                  # or its CSV version, pairs.csv
 ```
 
-The LFFD renders are uncompressed BMPs of about 2022x1404 (~8.5 MB each, ~34 GB
-in total), so reading them dominates every pass. `scripts/build_cache.py` writes a
-parallel tree of lossless PNG copies downscaled to a long side of 1024 px, i.e.
-**1024x711**, and the split is redirected onto them; all reported LFFD numbers were
-computed at that resolution. Downscaling is part of the protocol: it is applied
-identically to gallery and probes, before any degradation, and it changes nothing
-the models see, since SCRFD detects on a 640x640 resize and MagFace consumes a
-112x112 crop. KinectFaceDB images are 256x256 and are used as they are.
+LFFD files are renamed to the last part of their name, inside a folder per person and session:
+`2D_051_1_01_NFF` (person 051, session 1) becomes `Train/051/NFF.bmp`.
 
-Each branch applies one degradation family, at a severity selected on validation,
-to the full frame before detection:
+The LFFD images are BMP files of about 2022×1404 (about 34 GB in total).
+`scripts/build_cache.py` writes PNG copies of 1024×711, and all reported LFFD results use
+them. This reduction is the same for gallery and test photos and comes before any degradation.
+KinectFaceDB images are 256×256 and are used as they are.
 
-<p align="center"><img src="figures/fig2_degradation_strip.png" alt="A clean probe beside the blur, lighting and occlusion views given to each branch" width="820"></p>
+</details>
 
-## Model weights
+### 3. Model weights
 
-| Weight | Obtain from | Put it in |
+| Model | Where | Put it in |
 |---|---|---|
-| MagFace iResNet100, trained on MS1MV2 | <https://github.com/IrvingMeng/MagFace> (the checkpoint links in its README) | `models/magface_iresnet100_ms1mv2.pth` |
-| InsightFace `buffalo_l` (SCRFD detector, and the ArcFace `w600k_r50.onnx` used for the backbone control) | downloaded automatically by `insightface` on first use, or from the <https://github.com/deepinsight/insightface> model zoo | `~/.insightface/models/buffalo_l/` |
+| MagFace iResNet100, trained on MS1MV2 [[4]](#references) | [MagFace repository](https://github.com/IrvingMeng/MagFace) | `models/magface_iresnet100_ms1mv2.pth` |
+| InsightFace `buffalo_l`: SCRFD detector [[3]](#references) and ArcFace recogniser [[6]](#references) | downloaded by `insightface` on first use, or from its [model zoo](https://github.com/deepinsight/insightface) | `~/.insightface/models/buffalo_l/` |
 
-The iResNet architecture in `masface/backbone.py` is vendored from the MagFace
-repository (Apache-2.0); only the architecture, not the weights.
+### 4. Run
 
-## Protocol
-
-* **Gallery.** One image per identity: the session-1 neutral frontal capture
-  (`Neutral` for KinectFaceDB, `NFF` for LFFD). Single-sample enrolment, never
-  degraded.
-* **Validation.** Every *other* session-1 variation: 416 probes for KinectFaceDB,
-  and for LFFD 1,000 of the 1,900 available, subsampled to 10 per identity with
-  seed 42. Every fitted or chosen value comes from here.
-* **Test.** All session-2 variations: 468 probes for KinectFaceDB (52 identities
-  x 9 variations), 2,000 for LFFD (100 x 20).
-* **The rule.** Session 2 is test data. The three severities and the quality
-  calibrator are selected on session 1 only, and the calibrator refuses to load
-  unless its stored provenance says so. A probe whose face is never detected stays
-  in the denominator and counts as an error, for single branches and for fusion
-  alike.
-
-Severity is a hyperparameter, searched per family over nine values on the
-validation split and selected by the gain it gives a fused team over its own
-best branch, never by rank-1 alone:
-
-<p align="center"><img src="figures/fig7_gain_landscape.png" alt="Validation collaborative gain against the weakest severity in the assignment, with the selected assignment starred" width="820"></p>
-
-## Results
-
-Rank-1 identification accuracy on the session-2 test probes:
-
-| System | KinectFaceDB | IST-EURECOM LFFD |
-|---|---|---|
-| Best single branch | 0.9487 (occlusion) | 0.9580 (lighting) |
-| Equal-vote fusion of the three branches | **0.9850** | **0.9930** |
-| Clean reference (no degradation) | 0.9979 | 0.9990 |
-
-<p align="center"><img src="figures/results_overview.png" alt="Rank-1 error rate per branch and fusion, both databases" width="900"></p>
-
-Both fusion gains are significant under the exact McNemar test (p = 1.5×10⁻⁵ on
-KinectFaceDB, p = 1.0×10⁻¹⁷ on LFFD), and hold at p < 10⁻⁴ across five seed draws,
-a second backbone and every score-level rule. The full set of ten strategies, the
-EER bootstrap, the complementarity and oracle figures, the same-family controls,
-the seed sweep and the ArcFace backbone control are all written to `findings/` by
-`scripts/export_findings.py`.
-
-## Why fusion works
-
-Fusion only helps if the branches fail on different probes. They do: all three
-are wrong together on just 1.50% of KinectFaceDB and 0.40% of LFFD probes, so at
-least one branch is correct on the rest — the *oracle ceiling* fusion is measured
-against. Control teams in the paper (three branches from a single degradation
-family, differing only in their random seed) confirm this is diversity of
-*failure*, not an artefact of averaging: such teams gain far less than the
-heterogeneous one, and sometimes nothing at all.
-
-<p align="center"><img src="figures/fig3_error_venn.png" alt="Rank-1 error sets of the three branches: all errors, detection failures, and misidentifications" width="820"></p>
-
-## Reproducing the results
-
-`findings/` and `figures/` are regenerated from the saved score matrices in
-`results/`, so **no GPU, dataset or model weights are needed** for the two
-commands that produce every table and figure in the paper:
+Run each command once with `--dataset kinect` and once with `--dataset lffd`:
 
 ```bash
-python scripts/export_findings.py     # all tables, and every analysis below
-python scripts/make_figures.py        # all figures
+python scripts/build_cache.py    --dataset lffd               # LFFD only
+python scripts/run_all.py        --dataset kinect --only 08   # choose the severities
+python scripts/run_all.py        --dataset kinect             # notebooks 01 to 05
+
+python scripts/ablation_samefamily.py --dataset kinect --force   # control teams
+python scripts/seed_sensitivity.py    --dataset kinect --force   # four more seed draws
+python scripts/backbone_arcface.py    --dataset kinect --force   # ArcFace
+python scripts/joint_degradations.py  --dataset kinect --force   # two degradations at once
 ```
 
-`export_findings.py` writes `findings/01…07`, `FINDINGS.md` and `tables.tex`, then
-runs each analysis that reads the same matrices: the Borda row and rule spreads
-(`19`, `20`), the absolute team comparison, mode diagnostic and joint team
-(`21`–`24`), the same-family control (`10`), the leave-one-out ablation (`17`,
-`18`), the seed sweep (`13`), the ArcFace control (`14`) and the joint
-degradations (`15`). Two figures are the exception and skip themselves with a
-message: `fig2_degradation_strip` re-reads the source images, and
-`supp_per_variation` needs `artifacts/<dataset>/split.csv`.
+The severities must be chosen first, because every later step reads them from
+`results/<dataset>/stress_validation/selected_agents.json`. The file used in the paper is
+included. Without `--force`, the last four scripts keep the saved runs. `scripts/timing.py`
+measures the time per photo.
 
-To rerun the experiment itself, from the databases up — **every step below needs
-the GPU**, and `--dataset` is run once for `kinect` and once for `lffd`:
-
-```bash
-python scripts/build_cache.py   --dataset lffd        # PNG cache at 1024 px long side
-python scripts/run_all.py       --dataset kinect --only 08   # severity selection (validation)
-python scripts/fit_calibrator.py --dataset kinect     # quality calibrator, session 1 only
-python scripts/run_all.py       --dataset kinect      # notebooks 01-05: clean reference,
-                                                      # the three branches, fusion
-python scripts/ablation_samefamily.py --dataset kinect   # same-family control teams
-python scripts/seed_sensitivity.py    --dataset kinect   # four further seed triplets
-python scripts/backbone_arcface.py    --dataset kinect   # ArcFace instead of MagFace
-python scripts/joint_degradations.py  --dataset kinect   # two families on one probe
-python scripts/timing.py                                 # per-probe inference cost
-```
-
-Severity selection must precede everything else: the severities are read from
-`results/<dataset>/stress_validation/selected_agents.json` and there are no
-defaults. Notebook 01 must precede 02-05, because the quality scale is fitted on
-faces degraded at the selected severities. Then regenerate the tables and figures
-with the two GPU-free commands above.
-
-Other entry points: `scripts/audit_validation.py` prints the composition of the
-validation split, `scripts/inspect_failures.py` breaks the remaining errors into
-detection failures and misidentifications, `scripts/build_notebooks.py`
-regenerates `notebooks/01-05, 10, 11` from one shared skeleton, and
-`scripts_lfw/` runs LFW as a third identification benchmark (see
-[scripts_lfw/README.md](scripts_lfw/README.md)).
-
-## Layout
+## Repository layout
 
 ```
-masface/      library: config, data, degradation, detection, recognition,
-              quality, calibration, fusion, metrics, pipeline, report
-scripts/      one entry point per experiment
-scripts_lfw/  the LFW identification side pipeline
-lfw_id/       LFW dataset support for that pipeline
-notebooks/    the pipeline as notebooks, output-free
-results/      saved score matrices and metadata (the input to export_findings.py)
-figures/      the four figures the paper includes (fig1-fig3, fig7; PNG + PDF),
-              plus two overview images; five of the six are shown above
+masface/      library: data, degradation, detection, recognition, quality, fusion, metrics
+scripts/      one script per experiment
+notebooks/    the main pipeline, step by step
+results/      saved score matrices and settings of every run
+figures/      figures of the paper and of this page
+tests/        check of the main results
+scripts_lfw/  extra experiment on LFW, with lfw_id/
 ```
 
-`results/<dataset>/<run>/results.npz` holds one run in a fixed schema:
-`probe_ids`, `probe_labels`, `gallery_labels`, `detected`, `quality`, `norm` and
-the `sim` matrix, all probe-aligned, with undetected probes kept rather than
-dropped. On disk the three branches are named `agent_blur`, `agent_lighting` and
-`agent_occlusion`; those identifiers are kept so that the saved results stay
-readable, and the paper calls them branches 1-3.
+In the files, the three branches are named `agent_blur`, `agent_lighting` and
+`agent_occlusion`. The paper calls them branches 1 to 3.
 
 ## Citation
-
-If you use this code or these results, please cite:
 
 ```bibtex
 @inproceedings{allani2026degradation,
   title     = {Degradation as Diversity: Score-Level Fusion of Complementary
                Degraded Views for Face Recognition},
   author    = {Allani, Mohsen and Ouannes, Laila and Gazzah, Sami},
-  booktitle = {I2COMSAPP 2026},
-  series    = {Lecture Notes in Networks and Systems (LNNS)},
+  booktitle = {3rd International Conference on Artificial Intelligence and its Practical
+               Applications in the Age of Digital Transformation (I2COMSAPP 2026)},
+  series    = {Lecture Notes in Networks and Systems},
   publisher = {Springer},
   year      = {2026},
   note      = {To appear}
 }
 ```
 
-I2COMSAPP 2026, Springer LNNS (to appear). A machine-readable citation is also
-available in [CITATION.cff](CITATION.cff).
+If you use the databases or the models, please cite their authors too.
+
+## References
+
+1. R. Min, N. Kose, J.-L. Dugelay. KinectFaceDB: A Kinect Database for Face Recognition. *IEEE Transactions on Systems, Man, and Cybernetics: Systems*, 44(11):1534–1548, 2014. [doi](https://doi.org/10.1109/TSMC.2014.2331215)
+2. A. Sepas-Moghaddam, V. Chiesa, P. L. Correia, F. Pereira, J.-L. Dugelay. The IST-EURECOM Light Field Face Database. *IWBF*, 2017. [doi](https://doi.org/10.1109/IWBF.2017.7935086)
+3. J. Guo, J. Deng, A. Lattas, S. Zafeiriou. Sample and Computation Redistribution for Efficient Face Detection. *ICLR*, 2022. [paper](https://openreview.net/forum?id=RhB1AdoFfGE)
+4. Q. Meng, S. Zhao, Z. Huang, F. Zhou. MagFace: A Universal Representation for Face Recognition and Quality Assessment. *CVPR*, 2021. [doi](https://doi.org/10.1109/CVPR46437.2021.01400)
+5. G. B. Huang, M. Ramesh, T. Berg, E. Learned-Miller. Labeled Faces in the Wild. Technical Report 07-49, University of Massachusetts, Amherst, 2007. [pdf](https://people.cs.umass.edu/~elm/papers/lfw.pdf)
+6. J. Deng, J. Guo, N. Xue, S. Zafeiriou. ArcFace: Additive Angular Margin Loss for Deep Face Recognition. *CVPR*, 2019. [doi](https://doi.org/10.1109/CVPR.2019.00482)
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The licence covers this code only. KinectFaceDB,
-IST-EURECOM LFFD, LFW and the MagFace and InsightFace model weights remain under
-the terms of their respective owners.
+The code is under the [MIT License](LICENSE), except `masface/backbone.py`. That file is a
+modified copy of the iResNet code of [MagFace](https://github.com/IrvingMeng/MagFace) and stays
+under the [Apache License 2.0](LICENSES/Apache-2.0.txt). It also carries the
+[MIT notice](LICENSES/MIT.txt) of
+[pytorch-insightface](https://github.com/nizhib/pytorch-insightface). The changes are listed at
+the top of the file.
+
+These licences do not cover the databases, the sample face photos in `figures/` or the model
+weights, which remain under the terms of their owners. The InsightFace models are available for
+non-commercial research only.

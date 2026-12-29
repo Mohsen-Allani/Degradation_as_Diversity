@@ -6,10 +6,11 @@ abstract: >-
   three branches observe the same probe under different synthetic degradations
   (blur, lighting, occlusion) and their similarity scores are fused by one of
   ten strategies. Includes the evaluation protocol, the statistical tests and
-  the saved score matrices needed to regenerate every table and figure in the
-  paper.
+  the saved score matrices needed to rebuild the results of the paper without a
+  GPU.
 type: software
 license: MIT
+repository-code: "https://github.com/Mohsen-Allani/Degradation_as_Diversity"
 authors:
   - family-names: Allani
     given-names: Mohsen
@@ -41,9 +42,15 @@ preferred-citation:
     - family-names: Gazzah
       given-names: Sami
       orcid: "https://orcid.org/0000-0002-4603-4236"
-  collection-title: "I2COMSAPP 2026"
+  conference:
+    name: "3rd International Conference on Artificial Intelligence and its Practical Applications in the Age of Digital Transformation (I2COMSAPP 2026)"
+    city: Nouakchott
+    country: MR
+    date-start: 2026-12-14
+    date-end: 2026-12-16
+  collection-title: "Lecture Notes in Networks and Systems"
   publisher:
     name: Springer
-  series: "Lecture Notes in Networks and Systems (LNNS)"
+  status: in-press
   year: 2026
   notes: "To appear."
