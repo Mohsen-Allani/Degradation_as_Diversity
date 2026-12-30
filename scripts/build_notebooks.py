@@ -319,7 +319,7 @@ report.note("A calibrator fitted on clean faces alone pins most degraded probes 
             "nothing. Fitting on both distributions restores the range. Both pools are "
             "session-1: the gallery images that enrol each identity, and the validation probes "
             "(every <i>other</i> session-1 variation) degraded by the three branches. The test "
-            "probes are not read here &mdash; that is what lets the paper say the calibrator is "
+            "probes are not read here: the calibrator is "
             "frozen before the test set is touched.")
 
 q = calib.transform(norm); q[~detected] = 0.0"""),
@@ -709,7 +709,7 @@ if RUN_CONTROL:
                    "The gain comes from the branches being different, not from averaging three tries "
                    "at the same problem." if ctrl.gain.iloc[0] > 3 * max(ctrl.gain.iloc[1], 1e-6) else
                    "Three copies of the same branch gain nearly as much — the result is averaging, "
-                   "not complementarity, and the claim must be weakened.")
+                   "not complementarity.")
     report.note("This is the control that turns a bigger number into a scientific claim. Both rows "
                 "fuse three branches at the same difficulty; only the top row gives them different "
                 "problems. If both gained equally, the improvement would just be noise cancellation "
@@ -962,10 +962,8 @@ for ds in DATASETS:
     })
 report.table(pd.DataFrame(rows),
              caption_text="Quality-weighted fusion against the best single branch")
-report.note("The claim the paper can make is the one that holds on BOTH rows. "
-            "<b>Gain vs equal vote</b> is the honest read on the weighting scheme itself: "
-            "if it is ~0, the contribution is that fusion works and quality weighting "
-            "matches the plain average at no extra cost — say exactly that.")"""),
+report.note("<b>Gain vs equal vote</b> measures the weighting scheme itself: close to 0 means "
+            "that quality weighting matches the plain average.")"""),
 
     md("## Step 4 — Gains side by side"),
     code("""

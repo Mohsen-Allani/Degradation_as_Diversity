@@ -33,8 +33,7 @@ def test_headline_numbers(ds, best, equal_vote, borda, oracle, p_value):
     top = max(single, key=np.mean)
     assert top.mean() == pytest.approx(best, abs=5e-5)
     assert correct("equal vote").mean() == pytest.approx(equal_vote, abs=5e-5)
-    # A few probes tie for first place under the Borda count, and the order NumPy
-    # gives them depends on the processor. The paper has 453 and 1,944 correct.
+    # The range allows for the order of equal Borda points on other processors.
     assert borda[0] <= correct("borda rank").sum() <= borda[1]
     assert fusion.oracle_ceiling(single) == pytest.approx(oracle, abs=5e-5)
     assert metrics.mcnemar(correct("equal vote"), top)[2] == pytest.approx(p_value, rel=1e-3)

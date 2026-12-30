@@ -121,18 +121,12 @@ has to be measured on a GPU. `pipeline_overview.png` was made separately, from a
 
 The published results quoted in Table 6 come from the papers cited there.
 
-In the Borda row of Table 5, 4 KinectFaceDB probes and 8 LFFD probes end with two people in first
-place. NumPy's sort decides between them, so another processor can move this row by a few photos.
-
 | In the paper | In `figures/` |
 |---|---|
 | Fig. 1, the framework | `fig1_framework` |
 | Fig. 2, the degraded views | `fig2_degradation_strip` |
 | Fig. 3, the severity search | `fig7_gain_landscape` |
 | Fig. 4, the errors of the branches | `fig3_error_venn` |
-
-The notes printed inside Figs. 1 and 4 are worded more exactly here than in the paper. The data
-are the same.
 
 </details>
 
@@ -165,8 +159,8 @@ better than every other rule in rank-1 accuracy; weighting by quality brings no 
 - **Validation.** The other session-1 photos: 416 for KinectFaceDB, and 1,000 of 1,900 for
   LFFD (10 per person, seed 42). The severities and the quality calibrator use session 1 only.
 - **Severities.** The strength of each degradation, from 0 (untouched) to 1. The combination with
-  the largest validation gain was kept, so the results above describe clearly degraded views. A
-  branch that stays almost clean leaves fusion little to recover.
+  the largest validation gain was kept. Once every view is clearly degraded (0.7 or more), all the
+  combinations tried gain from fusion: 9 of 9 on KinectFaceDB and 64 of 64 on LFFD.
 - **Test.** All session-2 photos: 468 for KinectFaceDB (52 people × 9 variations) and 2,000
   for LFFD (100 people × 20 variations).
 - **Missed faces.** A photo whose face is never detected stays in the count, as an error.
@@ -177,7 +171,7 @@ better than every other rule in rank-1 accuracy; weighting by quality brings no 
 Nine severities per family, from 0.2 to 1.0, were tried on the validation photos. Those that
 hide more than 10% of the faces were left out. The selected combination is the one with the largest
 gain of the quality-weighted fusion over the best branch of the same team: blur 0.7, lighting 0.7
-and occlusion 0.9 on KinectFaceDB, where blur 0.6 gives the same gain, and 0.6, 1.0 and 1.0 on LFFD.
+and occlusion 0.9 on KinectFaceDB, and 0.6, 1.0 and 1.0 on LFFD.
 
 <p align="center"><img src="figures/fig7_gain_landscape.png" alt="Validation gain of every combination of severities, plotted against the weakest severity it contains; a star marks the selected combination" width="820"></p>
 

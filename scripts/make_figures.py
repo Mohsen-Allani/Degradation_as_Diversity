@@ -300,8 +300,7 @@ def fig1_framework():
             va="center", fontsize=5.8, style="italic", color="#555555",
             linespacing=1.45)
     ax.text(0.995, -0.012,
-            "$w_k$: branch weights,  $\\tilde{\\mathbf{s}}_k$: rescaled scores\n"
-            "weighted rules take this form; median and maximum replace the mean",
+            "$w_k$: branch weights,  $\\tilde{\\mathbf{s}}_k$: rescaled scores",
             ha="right", va="top", fontsize=5.4, style="italic", color="#555555",
             linespacing=1.40)
     save(fig, "fig1_framework")
