@@ -22,9 +22,10 @@ share one frozen face detector and recogniser.
 **The three damaged views together reach 98.50% and 99.30% rank-1 accuracy on two databases,
 against 94.87% and 95.80% for the best single branch.**
 
-<p align="center"><img src="figures/demo.webp" alt="Film of the method. One photo is damaged by blur, lighting and occlusion; the detector finds the face in two views, their scores are averaged and the right person comes first. Then the photos missed by each branch and by the three together, on both databases." width="900"></p>
+<p align="center"><img src="figures/demo.webp" alt="Film of the paper. A person walks past three cameras: one gives a blurred view, one a badly lit view, one a view with the eyes hidden. The same situation is simulated from one real photo. SCRFD finds the face in two of the three views, MagFace compares it with 100 enrolled people, and the average score gives the right person. The film then shows the photos missed by each camera, the accuracy of the three together on both databases, and a comparison with three views damaged in the same way." width="900"></p>
 
-*The method and the results in 99 seconds, with the real scores and the real errors.*
+*The idea, the method and the results in just over two minutes.*<br>
+<sub>Face images: IST-EURECOM LFFD, subjects 001 to 005 [[2]](#references). Degradations added by the authors.</sub>
 
 <p align="center"><img src="figures/pipeline_overview.png" alt="One test photo seen through blur, lighting and occlusion. The detector finds no face in the lighting view, which casts no vote; the blur and occlusion views both match the right person, and fusion returns the correct identity." width="900"></p>
 
