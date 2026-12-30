@@ -25,8 +25,7 @@ RESULTS = ROOT / "results"
 OUT = ROOT / "findings"
 DATASETS = ["kinect", "lffd"]
 AGENTS = ["agent_blur", "agent_lighting", "agent_occlusion"]
-N_BOOT = 2000            # bootstrap resamples for rank-1 difference CIs
-N_BOOT_EER = 500         # fewer: each EER resample sorts the full score matrix
+N_BOOT = 2000            # bootstrap resamples, for the rank-1 and EER intervals
 SEED = 0
 
 
@@ -134,25 +133,66 @@ def table_significance(D, labels, gallery, fused, ds):
     return pd.DataFrame(rows)
 
 
+def table_gain_by_detection(D, labels, gallery, fused, ds):
+    """Last block of Table 3: the gain where every branch found the face, and
+    where at least one missed it."""
+    ok_agents = [agent_correct(D[a], labels, gallery) for a in AGENTS]
+    best = max(ok_agents, key=np.mean)
+    sim, usable = fused["equal vote"]
+    vote = metrics.correct_at_rank(sim, labels, gallery, 1, usable)
+    all_found = np.logical_and.reduce([D[a]["detected"].astype(bool) for a in AGENTS])
+    rows = []
+    for name, part in (("all three branches found the face", all_found),
+                       ("at least one branch missed it", ~all_found)):
+        rescued, broken, p = metrics.mcnemar(vote[part], best[part])
+        lo, hi = metrics.bootstrap_ci_diff(vote[part], best[part], n_boot=N_BOOT, seed=SEED)
+        rows.append({
+            "dataset": ds, "probes where": name, "probes": int(part.sum()),
+            "best branch rank-1": float(best[part].mean()),
+            "equal vote rank-1": float(vote[part].mean()),
+            "gain": float(vote[part].mean() - best[part].mean()),
+            "95% CI low": lo, "95% CI high": hi,
+            "probes rescued": rescued, "probes broken": broken, "p-value": p,
+            "share of the whole gain": (rescued - broken) / len(labels),
+        })
+    return pd.DataFrame(rows)
+
+
 def table_eer_bootstrap(D, labels, gallery, fused, ds):
     match = labels[:, None] == gallery[None, :]
     base_name = "equal vote"
     base_sim = fused[base_name][0]
     rng = np.random.default_rng(SEED)
     n = len(labels)
-    idx = rng.integers(0, n, size=(N_BOOT_EER, n))
+    # how many times each resample draws each probe
+    draws = np.stack([np.bincount(i, minlength=n)
+                      for i in rng.integers(0, n, size=(N_BOOT, n))])
 
-    def eer_of(sim, sel=None):
-        s = sim if sel is None else sim[sel]
-        m = match if sel is None else match[sel]
-        return fast_eer(s[m], s[~m])
+    def eer_of(sim):
+        return fast_eer(sim[match], sim[~match])
 
-    base_boot = np.array([eer_of(base_sim, i) for i in idx])
+    def eer_boot(sim):
+        """EER of every resample. The scores are sorted once; a resample only
+        changes how often each probe's scores count."""
+        order = np.argsort(-sim, axis=None)
+        probe = order // sim.shape[1]
+        genuine = match.ravel()[order]
+        out = np.empty(len(draws))
+        for b, count in enumerate(draws):
+            c = count[probe]
+            g = np.cumsum(c * genuine)
+            i = np.cumsum(c) - g
+            far, frr = i / i[-1], 1 - g / g[-1]
+            k = int(np.argmin(np.abs(far - frr)))
+            out[b] = (far[k] + frr[k]) / 2
+        return out
+
+    base_boot = eer_boot(base_sim)
     rows = []
     for name, (sim, _) in fused.items():
         if name == base_name:
             continue
-        boot = np.array([eer_of(sim, i) for i in idx]) - base_boot
+        boot = eer_boot(sim) - base_boot
         lo, hi = np.percentile(boot, [2.5, 97.5])
         rows.append({
             "dataset": ds, "strategy": name,
@@ -393,7 +433,7 @@ def findings_markdown(main, comp, sig, eer, qual, cfg, lfw):
 # --- main -------------------------------------------------------------------
 def main():
     OUT.mkdir(exist_ok=True)
-    mains, comps, sigs, eers, quals = [], [], [], [], []
+    mains, comps, sigs, eers, quals, stages = [], [], [], [], [], []
 
     for ds in DATASETS:
         D, labels, gallery = load_dataset(ds)
@@ -403,6 +443,7 @@ def main():
         sigs.append(table_significance(D, labels, gallery, fused, ds))
         eers.append(table_eer_bootstrap(D, labels, gallery, fused, ds))
         quals.append(table_quality_diagnostics(D, labels, gallery, ds))
+        stages.append(table_gain_by_detection(D, labels, gallery, fused, ds))
 
     main_df = pd.concat(mains, ignore_index=True)
     comp_df = pd.concat(comps, ignore_index=True)
@@ -420,6 +461,7 @@ def main():
         "05_quality_diagnostics.csv": qual_df,
         "06_agent_configuration.csv": cfg_df,
         "07_lfw_verification.csv": lfw_df,
+        "25_gain_by_detection.csv": pd.concat(stages, ignore_index=True),
     }
     for name, df in files.items():
         df.to_csv(OUT / name, index=False)

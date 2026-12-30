@@ -222,6 +222,7 @@ def report():
     m = pd.concat(memb, ignore_index=True)
     d = pd.concat(diffs, ignore_index=True)
     outdir = ROOT / "findings"
+    outdir.mkdir(exist_ok=True)
     t.to_csv(outdir / "10_samefamily_control.csv", index=False)
     m.to_csv(outdir / "10_samefamily_members.csv", index=False)
     d.to_csv(outdir / "10_samefamily_gain_difference.csv", index=False)
