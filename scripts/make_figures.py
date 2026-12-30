@@ -1036,54 +1036,51 @@ def results_overview():
     """Rank-1 error rate of each branch and of the equal vote."""
     ink, band = PAGE_INK, PAGE_BAND
     with plt.rc_context(PAGE_FONT):
-        fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.7))
-        fig.subplots_adjust(left=0.085, right=0.985, top=0.86, bottom=0.17, wspace=0.24)
+        fig, axes = plt.subplots(1, 2, figsize=(11.0, 5.0))
+        fig.subplots_adjust(left=0.112, right=0.985, top=0.86, bottom=0.17, wspace=0.34)
         for ax, ds in zip(axes, DATASETS):
             d, labels, gallery = load(ds)
             ok = {a: correct(d, a, labels, gallery) for a in AGENTS}
             sim, usable = fuse(d, "equal vote")
             fused = metrics.correct_at_rank(sim, labels, gallery, 1, usable)
             best = max(AGENTS, key=lambda a: ok[a].mean())
-            p = metrics.mcnemar(ok[best], fused)[2]
             all_fail = float((~np.stack(list(ok.values()))).all(axis=0).mean()) * 100
 
             ax.axhspan(2.55, 3.45, color=band, zorder=0, lw=0)
             for y, a in enumerate(AGENTS):
                 e = (1 - ok[a].mean()) * 100
-                ax.barh(y, e, height=0.36, color=PAGE_COLOR[a], zorder=3)
-                ax.text(e + 0.25, y, f"{e:.1f}%", va="center", fontsize=15, color=ink,
+                ax.barh(y, e, height=0.42, color=PAGE_COLOR[a], zorder=3)
+                ax.text(e + 0.25, y, f"{e:.1f}%", va="center", fontsize=19, color=ink,
                         bbox=dict(fc="white", ec="none", pad=1.5), zorder=2)
                 if a == best:
-                    ax.text(e + 2.15, y, "best single branch", va="center", fontsize=12.5,
+                    ax.text(e + 3.1, y, "best single branch", va="center", fontsize=16,
                             style="italic", color=ink,
                             bbox=dict(fc="white", ec="none", pad=1.5), zorder=2)
             e, e_best = (1 - fused.mean()) * 100, (1 - ok[best].mean()) * 100
-            ax.barh(3, e, height=0.36, color=PAGE_FUSION, zorder=3)
-            ax.text(e + 0.35, 3, f"{e:.1f}%", va="center", fontsize=15, weight="bold", color=ink)
-            ax.text(e + 2.6, 3, f"{e_best - e:.1f} points less than the best branch",
-                    va="center", fontsize=12.5, color=ink)
+            ax.barh(3, e, height=0.42, color=PAGE_FUSION, zorder=3)
+            ax.text(e + 0.35, 3, f"{e:.1f}%", va="center", fontsize=19, weight="bold", color=ink)
+            ax.text(e + 3.7, 3, f"{e_best - e:.1f} points less than best", va="center",
+                    fontsize=16, color=ink)
             ax.plot([all_fail] * 2, [2.6, 3.62], color=ink, lw=1.4, ls=(0, (4, 3)), zorder=4)
             ax.text(all_fail + 0.12, 3.70, f"all three branches fail: {all_fail:.1f}%",
-                    va="center", fontsize=12, color=ink)
+                    va="center", fontsize=15, color=ink)
 
-            ax.set_yticks(range(4), [AGENT_SHORT[a] for a in AGENTS] + ["Fusion"], fontsize=15)
+            ax.set_yticks(range(4), [AGENT_SHORT[a] for a in AGENTS] + ["Fusion"], fontsize=18)
             ax.get_yticklabels()[-1].set_weight("bold")
             ax.set_ylim(3.95, -0.5)
-            ax.set_xlim(0, 16.5)
-            ax.set_xticks([0, 5, 10, 15], ["0%", "5%", "10%", "15%"], fontsize=12)
+            ax.set_xlim(0, 17.2)
+            ax.set_xticks([0, 5, 10, 15], ["0%", "5%", "10%", "15%"], fontsize=15)
             ax.tick_params(length=0, colors=ink)
             ax.grid(True, axis="x", color="#e3e7ee", lw=1.0, zorder=0)
             ax.set_axisbelow(True)
             for sp in ax.spines.values():
                 sp.set_visible(False)
-            mantissa, exp = f"{p:.1e}".split("e")
-            ax.set_xlabel(f"Rank-1 error rate      exact McNemar p = "
-                          f"{mantissa}$\\times$10$^{{{int(exp)}}}$",
-                          fontsize=12.5, color=ink, labelpad=8)
-            ax.set_title(f"{DS_TITLE[ds]}", loc="left", fontsize=19, weight="bold",
+            ax.set_xlabel("Rank-1 error rate (shorter is better)", fontsize=16, color=ink,
+                          labelpad=8)
+            ax.set_title(DS_TITLE[ds], loc="left", fontsize=20, weight="bold",
                          color=ink, pad=14)
-            ax.text(1.0, 1.045, f"{len(labels):,} test probes", transform=ax.transAxes,
-                    ha="right", va="bottom", fontsize=12.5, color=ink)
+            ax.text(1.0, 1.045, f"{len(labels):,} probes", transform=ax.transAxes,
+                    ha="right", va="bottom", fontsize=15, color=ink)
         save_page(fig, "results_overview")
 
 
@@ -1100,7 +1097,7 @@ def errors_overview():
     names = {"A": (-0.82, 0.80, "right"), "B": (0.82, 0.80, "left"),
              "C": (0.62, -0.80, "left")}
     with plt.rc_context(PAGE_FONT):
-        fig, axes = plt.subplots(1, 2, figsize=(11.0, 5.6))
+        fig, axes = plt.subplots(1, 2, figsize=(11.0, 6.0))
         fig.subplots_adjust(left=0.01, right=0.99, top=0.89, bottom=0.0, wspace=0.04)
         for ax, ds in zip(axes, DATASETS):
             d, labels, gallery = load(ds)
@@ -1113,12 +1110,12 @@ def errors_overview():
                 ax.add_patch(Circle(centres[key], 0.64, facecolor="none",
                                     edgecolor=PAGE_COLOR[a], lw=2.6, zorder=2))
                 x, y, ha = names[key]
-                ax.text(x, y, AGENT_SHORT[a], ha=ha, va="center", fontsize=16,
+                ax.text(x, y, AGENT_SHORT[a], ha=ha, va="center", fontsize=19,
                         weight="bold", color=PAGE_INK)
             for region, (x, y) in numbers.items():
                 centre = region == "ABC"
                 ax.text(x, y, str(count[region]), ha="center", va="center",
-                        fontsize=25 if centre else 17, color=PAGE_INK,
+                        fontsize=29 if centre else 22, color=PAGE_INK,
                         weight="bold" if centre else "normal")
 
             some = np.logical_or.reduce(wrong)
@@ -1126,13 +1123,13 @@ def errors_overview():
             named = np.logical_or.reduce([w & ~m for w, m in zip(wrong, missed)])
             ax.text(0, -1.25, f"All three fail on {count['ABC']} of {n:,} probes "
                     f"({count['ABC'] / n:.1%})", ha="center", va="center",
-                    fontsize=15, weight="bold", color=PAGE_INK)
-            ax.text(0, -1.52, f"At least one fails on {some.sum()}: a missed face on "
+                    fontsize=18, weight="bold", color=PAGE_INK)
+            ax.text(0, -1.58, f"At least one fails on {some.sum()}: a missed face on "
                     f"{lost.sum()},\na wrong identity on {named.sum()}, both on "
                     f"{(lost & named).sum()}", ha="center", va="center",
-                    fontsize=12.5, linespacing=1.45, color=PAGE_INK)
-            ax.set_title(DS_TITLE[ds], fontsize=19, weight="bold", color=PAGE_INK, pad=12)
-            ax.set_xlim(-1.62, 1.62); ax.set_ylim(-1.68, 0.92)
+                    fontsize=15.5, linespacing=1.4, color=PAGE_INK)
+            ax.set_title(DS_TITLE[ds], fontsize=21, weight="bold", color=PAGE_INK, pad=12)
+            ax.set_xlim(-1.62, 1.62); ax.set_ylim(-1.84, 0.94)
             ax.set_aspect("equal"); ax.axis("off")
         save_page(fig, "errors_overview")
 
