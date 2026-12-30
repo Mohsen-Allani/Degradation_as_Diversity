@@ -720,15 +720,15 @@ if RUN_CONTROL:
 report.step(6, "Conclusion")
 
 winner = fused.iloc[0]
-proposed = fused[fused.system == "quality weighted"].iloc[0]
+equal = fused[fused.system == "equal vote"].iloc[0]       # the rule the paper reports
 report.cards({
     "best branch alone": best_single,
-    "quality-weighted fusion": proposed["rank-1"],
-    "collaborative gain": (proposed["rank-1"] - best_single, "against the best branch"),
+    "equal-vote fusion": equal["rank-1"],
+    "collaborative gain": (equal["rank-1"] - best_single, "against the best branch"),
     "best rule overall": (winner["system"], f"{winner['rank-1']:.4f}"),
 })
-report.verdict(proposed["rank-1"] > best_single,
-               "Collaborative performance exceeds individual performance." if proposed["rank-1"] > best_single
+report.verdict(equal["rank-1"] > best_single,
+               "Collaborative performance exceeds individual performance." if equal["rank-1"] > best_single
                else "Collaborative performance does not exceed individual performance.")
 
 win_sim, win_usable = FUSED[winner["system"]]
@@ -858,7 +858,7 @@ report.table(pd.DataFrame({"fold": np.arange(10), "accuracy": accs}),
 pd.DataFrame({"fold": np.arange(10), "accuracy": accs}).to_csv(
     config.ROOT / "results" / "lfw_verification.csv", index=False)
 report.note("This number checks that the front-end is integrated correctly. With the detector keeping its highest-scoring face this test read "
-            "0.9800: on 120 of the 7,701 images the top-scoring detection is a bystander rather "
+            "0.9800, because on some images the top-scoring detection is a bystander rather "
             "than the labelled subject, because detection score measures how confidently a region "
             "is a face, not whose face it is. Selecting instead by bounding-box area penalised by "
             "distance from the frame centre (see masface.detection._pick) recovers 0.9958. The "

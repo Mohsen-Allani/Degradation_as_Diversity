@@ -56,7 +56,8 @@ def median_vote(sims, quality, detected):
     d = np.stack(detected).astype(bool)
     M = np.where(d[:, :, None], S, np.nan)
     usable = d.any(axis=0)
-    with np.errstate(all="ignore"):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)   # probes no branch saw
         fused = np.nanmedian(M, axis=0)
     fused = np.nan_to_num(fused, nan=DEAD)
     return np.where(usable[:, None], fused, DEAD), usable
@@ -89,7 +90,8 @@ def quality_softmax(sims, quality, detected, temperature=0.15):
     q = np.stack(quality).astype(float)
     d = np.stack(detected).astype(bool)
     z = np.where(d, q / temperature, -np.inf)
-    z = z - z.max(axis=0, keepdims=True)
+    with np.errstate(invalid="ignore"):                   # probes no branch saw
+        z = z - z.max(axis=0, keepdims=True)
     w = np.where(np.isfinite(z), np.exp(z), 0.0)
     return _combine(sims, w)
 
@@ -158,6 +160,11 @@ def borda_rank(sims, quality, detected):
     a face contributes its full ranking, and the rankings count equally. Quality
     is accepted for signature compatibility and ignored; for the quality-weighted
     variant see ``borda_quality``.
+
+    Rank points are coarse, so two candidates can share the first place: this
+    happens on 4 KinectFaceDB probes and 8 LFFD probes. No tie rule is applied;
+    NumPy's sort decides, and on another processor the rank-1 accuracy can move
+    by a photo or two from the published 0.9679 and 0.9720.
     """
     points = _borda_points(sims)
     d = np.stack(detected).astype(bool)

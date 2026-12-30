@@ -14,7 +14,7 @@ land in `artifacts/lfw_id/`, `results/lfw_id/`, `figures/report/` and
 
 ```bash
 python scripts_lfw/01_build_split.py          # split + cached clean pass
-python scripts_lfw/02_select_severities.py    # severities on held-out identities
+python scripts_lfw/02_select_severities.py --min-detection 0.85   # severities on held-out identities
 python scripts_lfw/03_run_branches.py         # baseline + 3 branches
 python scripts_lfw/04_fusion.py               # nine rules, the selection baseline, significance
 python scripts_lfw/05_make_report_figures.py  # figures, all 3 datasets
