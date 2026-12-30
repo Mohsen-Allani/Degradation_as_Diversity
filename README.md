@@ -22,6 +22,10 @@ share one frozen face detector and recogniser.
 **The three damaged views together reach 98.50% and 99.30% rank-1 accuracy on two databases,
 against 94.87% and 95.80% for the best single branch.**
 
+<p align="center"><img src="figures/demo.webp" alt="Film of the method. One photo is damaged by blur, lighting and occlusion; the detector finds the face in two views, their scores are averaged and the right person comes first. Then the photos missed by each branch and by the three together, on both databases." width="900"></p>
+
+*The method and the results in 99 seconds, with the real scores and the real errors.*
+
 <p align="center"><img src="figures/pipeline_overview.png" alt="One test photo seen through blur, lighting and occlusion. The detector finds no face in the lighting view, which casts no vote; the blur and occlusion views both match the right person, and fusion returns the correct identity." width="900"></p>
 
 *One test photo of KinectFaceDB with its real scores. The lighting branch loses the face, the
@@ -283,7 +287,7 @@ masface/      library: data, degradation, detection, recognition, quality, fusio
 scripts/      one script per experiment
 notebooks/    the main pipeline, step by step
 results/      saved score matrices and settings of every run
-figures/      figures of the paper and of this page
+figures/      figures of the paper, figures and film of this page
 tests/        checks of the main results and of the fusion rules
 scripts_lfw/  extra experiment on LFW, with lfw_id/
 ```
