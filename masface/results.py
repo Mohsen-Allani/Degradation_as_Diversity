@@ -8,6 +8,7 @@ align branches without ambiguity. Probes that failed detection are kept
 
 import json
 import numpy as np
+import pandas as pd
 
 from . import config
 
@@ -48,3 +49,13 @@ def load_agent_results(name):
     data = dict(np.load(d / "results.npz", allow_pickle=True))
     meta = json.loads((d / "meta.json").read_text())
     return data, meta
+
+
+def probe_variations(dataset, probe_ids):
+    """The capture variation (Neutral, OcclusionEyes, ...) of each test probe.
+
+    Read from results/<dataset>/probe_variations.csv, saved beside the scores so
+    that the analyses per variation do not need the databases.
+    """
+    table = pd.read_csv(config.ROOT / "results" / dataset / "probe_variations.csv")
+    return table.set_index("sample_id").loc[probe_ids, "variation"].astype(str).to_numpy()

@@ -18,6 +18,8 @@ contact sheet showing the clean probe beside what each branch saw.
     python scripts/inspect_failures.py --dataset kinect --strategy "z-norm equal"
     python scripts/inspect_failures.py --no-sheet          # table + CSV only
 
+The contact sheet reads the original photos; --no-sheet needs only results/.
+
 Output: findings/failures/<dataset>_<strategy>_probes.csv
         findings/failures/<dataset>_<strategy>_sheet.png
 """
@@ -37,7 +39,7 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from masface import config, degradation, fusion, metrics  # noqa: E402
+from masface import config, degradation, fusion, metrics, results  # noqa: E402
 
 OUT = ROOT / "findings" / "failures"
 DATASETS = ["kinect", "lffd"]
@@ -127,27 +129,25 @@ def failing_probes(ds, strategy):
     p = split_errors(sim, usable, labels, gallery)
     bad = np.where(p["errors"])[0]
 
-    split = pd.read_csv(ROOT / "artifacts" / ds / "split.csv").set_index("sample_id")
+    variation = results.probe_variations(ds, ids)
     order = np.argsort(-sim, axis=1)
 
     rows = []
     for i in bad:
         sid = int(ids[i])
-        meta = split.loc[sid]
         true_pos = np.where(gallery[order[i]] == labels[i])[0]
         cause = ("acquisition" if p["acquisition"][i] else
                  "near miss" if p["near miss"][i] else "hard confusion")
         rows.append({
             "sample_id": sid,
             "identity": labels[i],
-            "variation": meta["variation"],
+            "variation": variation[i],
             "cause": cause,
             "branches that acquired": int(sum(d[a]["detected"][i] for a in AGENTS)),
             **{f"det {SHORT[a]}": bool(d[a]["detected"][i]) for a in AGENTS},
             **{f"q {SHORT[a]}": round(float(d[a]["quality"][i]), 3) for a in AGENTS},
             "predicted": gallery[order[i][0]] if usable[i] else "-",
             "rank of true identity": int(true_pos[0]) + 1 if true_pos.size else -1,
-            "path": meta["path"],
         })
     return pd.DataFrame(rows), d, labels, gallery
 
@@ -156,8 +156,10 @@ def failing_probes(ds, strategy):
 def contact_sheet(ds, strategy, detail, max_rows=16):
     """Clean probe next to what each branch saw, one row per failing probe."""
     import cv2
+    from masface import data
 
     config.set_dataset(ds)
+    paths = data.load_split().set_index("sample_id")["path"]
     degraders = {a: degradation.agent_degrader(a) for a in AGENTS}
     shown = detail.head(max_rows)
     if shown.empty:
@@ -169,7 +171,7 @@ def contact_sheet(ds, strategy, detail, max_rows=16):
     plt.rcParams.update({"font.family": "serif"})
 
     for r, (_, row) in enumerate(shown.iterrows()):
-        img = cv2.imread(str(row["path"]))
+        img = cv2.imread(paths.loc[row["sample_id"]])
         panels = [("clean", img)] + [
             (SHORT[a], degraders[a](img.copy(), int(row["sample_id"]))) for a in AGENTS]
 

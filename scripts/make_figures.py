@@ -5,10 +5,9 @@
 
 Writes a PNG (300 dpi) and a PDF (Type-42 fonts) per figure into figures/.
 Everything is recomputed from the saved score matrices in results/<dataset>/, so
-no GPU, model weights or pipeline rerun are needed. Three figures read more than
-that: fig2 and degradations_overview re-read the source images, and
-supp_per_variation needs artifacts/<dataset>/split.csv. The README figures are
-PNG only.
+no GPU, model weights or pipeline rerun are needed. Two figures read more than
+that: fig2 and degradations_overview re-read the source images. The README
+figures are PNG only.
 
 Figure set:
 
@@ -49,7 +48,7 @@ from matplotlib.lines import Line2D
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from masface import config, degradation, fusion, metrics  # noqa: E402
+from masface import config, degradation, fusion, metrics, results  # noqa: E402
 
 FIGDIR = ROOT / "figures"
 DATASETS = ["kinect", "lffd"]
@@ -884,11 +883,7 @@ def supp_per_variation():
     panels = []
     for ds in DATASETS:
         d, labels, gallery = load(ds)
-        split = split_of(ds).set_index("sample_id")
-        ids = d[AGENTS[0]]["probe_ids"]
-        if "variation" not in split.columns:
-            raise KeyError(f"artifacts/{ds}/split.csv has no 'variation' column")
-        var = split.loc[ids, "variation"].astype(str).to_numpy()
+        var = results.probe_variations(ds, d[AGENTS[0]]["probe_ids"])
 
         ok = {a: correct(d, a, labels, gallery) for a in AGENTS}
         best_a = max(AGENTS, key=lambda a: ok[a].mean())
@@ -1265,7 +1260,7 @@ FIGURES = [
     # supplementary
     ("supp  team ablation", supp_team_ablation, "always"),
     ("supp  strategy landscape", supp_strategy_landscape, "always"),
-    ("supp  per variation", supp_per_variation, "needs split.csv"),
+    ("supp  per variation", supp_per_variation, "always"),
 ]
 
 
