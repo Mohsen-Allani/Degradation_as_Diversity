@@ -171,11 +171,9 @@ def rebase_path(p, data_dir=None):
     """Re-root an absolute image path onto this checkout's ``data/`` directory.
 
     ``split.csv`` stores absolute paths, so a split saved before the repository
-    moved points at a directory that no longer exists. Unrebased, that fails
-    silently: ``cv2.imread`` returns None and every image is recorded as a
-    detection miss. Rebasing keys on the last ``data`` component of the stored
-    path and leaves anything it cannot place untouched. ``sample_id`` is not
-    involved, so the degradation RNG is unaffected.
+    moved points at a directory that no longer exists. Rebasing keys on
+    the last ``data`` component of the stored path and leaves anything it cannot
+    place untouched. ``sample_id`` is not involved, so the degradation RNG is unaffected.
     """
     data_dir = Path(data_dir or config.DATA_DIR)
     s = str(p)
@@ -204,9 +202,8 @@ def load_split(path=None, rebase=True):
         if missing:
             raise FileNotFoundError(
                 f"{missing} of {len(split)} images in {path} do not exist, even after "
-                f"rebasing onto {config.DATA_DIR}. Refusing to run: every missing image "
-                "would be silently recorded as a detection failure. Check that the "
-                "dataset (or its image cache) is present.")
+                f"rebasing onto {config.DATA_DIR}. "
+                "Check that the dataset (or its image cache) is present.")
     return split
 
 

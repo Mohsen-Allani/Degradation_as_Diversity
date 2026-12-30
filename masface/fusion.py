@@ -164,7 +164,7 @@ def borda_rank(sims, quality, detected):
     Rank points are coarse, so two candidates can share the first place: this
     happens on 4 KinectFaceDB probes and 8 LFFD probes. No tie rule is applied;
     NumPy's sort decides, and on another processor the rank-1 accuracy can move
-    by a photo or two from the published 0.9679 and 0.9720.
+    by a few photos from the published 0.9679 and 0.9720.
     """
     points = _borda_points(sims)
     d = np.stack(detected).astype(bool)

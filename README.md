@@ -122,7 +122,7 @@ has to be measured on a GPU. `pipeline_overview.png` was made separately, from a
 The published results quoted in Table 6 come from the papers cited there.
 
 In the Borda row of Table 5, 4 KinectFaceDB probes and 8 LFFD probes end with two people in first
-place. NumPy's sort decides between them, so another processor can move this row by a photo or two.
+place. NumPy's sort decides between them, so another processor can move this row by a few photos.
 
 | In the paper | In `figures/` |
 |---|---|
