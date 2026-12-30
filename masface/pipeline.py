@@ -61,7 +61,7 @@ def run_detection(detector, frame, degrade=None, desc="detect", workers=None,
         sid, path = item
         img = cv2.imread(path)
         if img is None:
-            return None
+            raise OSError(f"cannot read the image {path}")
         if degrade is not None:
             img = degrade(img, int(sid))
         return img
@@ -70,9 +70,6 @@ def run_detection(detector, frame, degrade=None, desc="detect", workers=None,
     aligned, detected, scores = [], [], []
     for img in tqdm(_prefetch(items, load, workers, prefetch),
                     total=len(items), desc=desc):
-        if img is None:
-            aligned.append(None); detected.append(False); scores.append(0.0)
-            continue
         crop, meta = detector.detect_align(img)
         aligned.append(crop)
         detected.append(meta["detected"])
